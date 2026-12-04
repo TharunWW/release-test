@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="27" failures="0" errors="0" time="4.614">
+    <testsuite name="tests/api/apiClient.test.js" timestamp="2026-12-04T17:22:58.841Z" hostname="runnervm5g69j" tests="4" failures="0" errors="0" skipped="0" time="0.01566389">
+        <testcase classname="tests/api/apiClient.test.js" name="apiClient &gt; attaches an Authorization header when a token is set" time="0.008518293">
+        </testcase>
+        <testcase classname="tests/api/apiClient.test.js" name="apiClient &gt; parses the error envelope on a non-2xx response (FE-BR7)" time="0.002431007">
+        </testcase>
+        <testcase classname="tests/api/apiClient.test.js" name="apiClient &gt; calls the unauthorized handler on a 401 outside of login/register" time="0.001970185">
+        </testcase>
+        <testcase classname="tests/api/apiClient.test.js" name="apiClient &gt; does not call the unauthorized handler for a failed login itself" time="0.000808853">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/routes/ProtectedRoute.test.jsx" timestamp="2026-12-04T17:22:58.843Z" hostname="runnervm5g69j" tests="3" failures="0" errors="0" skipped="0" time="0.114598786">
+        <testcase classname="tests/routes/ProtectedRoute.test.jsx" name="ProtectedRoute &gt; redirects to /login when not authenticated (FE-BR4)" time="0.10281775">
+            <system-err>
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/routes/ProtectedRoute.test.jsx" name="ProtectedRoute &gt; redirects to the role-appropriate page when the role is not allowed" time="0.003980886">
+        </testcase>
+        <testcase classname="tests/routes/ProtectedRoute.test.jsx" name="ProtectedRoute &gt; renders the protected content when authenticated and the role is allowed" time="0.002707655">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/utils/validators.test.js" timestamp="2026-12-04T17:22:58.844Z" hostname="runnervm5g69j" tests="8" failures="0" errors="0" skipped="0" time="0.007972142">
+        <testcase classname="tests/utils/validators.test.js" name="validators &gt; isValidEmail accepts a well-formed email" time="0.001822679">
+        </testcase>
+        <testcase classname="tests/utils/validators.test.js" name="validators &gt; isValidEmail rejects a malformed email" time="0.000326651">
+        </testcase>
+        <testcase classname="tests/utils/validators.test.js" name="validators &gt; isValidPassword requires at least 8 characters (FE-BR1)" time="0.000279853">
+        </testcase>
+        <testcase classname="tests/utils/validators.test.js" name="validators &gt; isUserFormValid requires name and a valid email (FE-BR3)" time="0.000358371">
+        </testcase>
+        <testcase classname="tests/utils/validators.test.js" name="validators &gt; isLeaveRequestFormValid rejects missing fields (FE-BR2)" time="0.000292788">
+        </testcase>
+        <testcase classname="tests/utils/validators.test.js" name="validators &gt; isLeaveRequestFormValid rejects a startDate before today" time="0.000204112">
+        </testcase>
+        <testcase classname="tests/utils/validators.test.js" name="validators &gt; isLeaveRequestFormValid rejects endDate before startDate" time="0.002778838">
+        </testcase>
+        <testcase classname="tests/utils/validators.test.js" name="validators &gt; isLeaveRequestFormValid accepts a valid future range" time="0.000201887">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/components/admin/UserFormModal.test.jsx" timestamp="2026-12-04T17:22:58.845Z" hostname="runnervm5g69j" tests="3" failures="0" errors="0" skipped="0" time="0.388018388">
+        <testcase classname="tests/components/admin/UserFormModal.test.jsx" name="UserFormModal &gt; disables submit until name, email and password are valid in create mode (FE-BR1, FE-BR3)" time="0.301158235">
+        </testcase>
+        <testcase classname="tests/components/admin/UserFormModal.test.jsx" name="UserFormModal &gt; calls onSubmit with the entered values in create mode" time="0.051623543">
+        </testcase>
+        <testcase classname="tests/components/admin/UserFormModal.test.jsx" name="UserFormModal &gt; edit mode omits the password field and is enabled without one" time="0.033091819">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/components/common/StatusBadge.test.jsx" timestamp="2026-12-04T17:22:58.846Z" hostname="runnervm5g69j" tests="3" failures="0" errors="0" skipped="0" time="0.04055934">
+        <testcase classname="tests/components/common/StatusBadge.test.jsx" name="StatusBadge &gt; renders the Pending label" time="0.033566559">
+        </testcase>
+        <testcase classname="tests/components/common/StatusBadge.test.jsx" name="StatusBadge &gt; renders the Approved label" time="0.002805097">
+        </testcase>
+        <testcase classname="tests/components/common/StatusBadge.test.jsx" name="StatusBadge &gt; renders the Rejected label" time="0.002363581">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/components/employee/LeaveRequestForm.test.jsx" timestamp="2026-12-04T17:22:58.847Z" hostname="runnervm5g69j" tests="3" failures="0" errors="0" skipped="0" time="0.227004428">
+        <testcase classname="tests/components/employee/LeaveRequestForm.test.jsx" name="LeaveRequestForm &gt; disables submit until all fields are valid (FE-BR2)" time="0.15405789">
+        </testcase>
+        <testcase classname="tests/components/employee/LeaveRequestForm.test.jsx" name="LeaveRequestForm &gt; sets the min attribute on the start date input to today (BR-L2 first line of defense)" time="0.01061704">
+        </testcase>
+        <testcase classname="tests/components/employee/LeaveRequestForm.test.jsx" name="LeaveRequestForm &gt; calls onSubmit with the entered values and clears the form on success" time="0.060450193">
+            <system-err>
+Warning: An update to LeaveRequestForm inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() =&gt; {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you&apos;re testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at LeaveRequestForm (/home/runner/work/release-test/release-test/code/frontend/src/components/employee/LeaveRequestForm.jsx:11:29)
+Warning: An update to LeaveRequestForm inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() =&gt; {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you&apos;re testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at LeaveRequestForm (/home/runner/work/release-test/release-test/code/frontend/src/components/employee/LeaveRequestForm.jsx:11:29)
+Warning: An update to LeaveRequestForm inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() =&gt; {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you&apos;re testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at LeaveRequestForm (/home/runner/work/release-test/release-test/code/frontend/src/components/employee/LeaveRequestForm.jsx:11:29)
+Warning: An update to LeaveRequestForm inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() =&gt; {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you&apos;re testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at LeaveRequestForm (/home/runner/work/release-test/release-test/code/frontend/src/components/employee/LeaveRequestForm.jsx:11:29)
+
+            </system-err>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/components/manager/ApproveRejectControl.test.jsx" timestamp="2026-12-04T17:22:58.848Z" hostname="runnervm5g69j" tests="3" failures="0" errors="0" skipped="0" time="0.233716827">
+        <testcase classname="tests/components/manager/ApproveRejectControl.test.jsx" name="ApproveRejectControl &gt; calls onApprove with the request id and trimmed comment (FE-BR5)" time="0.187452835">
+            <system-err>
+Warning: An update to ApproveRejectControl inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() =&gt; {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you&apos;re testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at ApproveRejectControl (/home/runner/work/release-test/release-test/code/frontend/src/components/manager/ApproveRejectControl.jsx:9:33)
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/components/manager/ApproveRejectControl.test.jsx" name="ApproveRejectControl &gt; calls onReject with the request id and undefined when no comment is entered" time="0.015691144">
+            <system-err>
+Warning: An update to ApproveRejectControl inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() =&gt; {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you&apos;re testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at ApproveRejectControl (/home/runner/work/release-test/release-test/code/frontend/src/components/manager/ApproveRejectControl.jsx:9:33)
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/components/manager/ApproveRejectControl.test.jsx" name="ApproveRejectControl &gt; shows an error banner when the action fails (e.g. 409 CONFLICT)" time="0.028431862">
+        </testcase>
+    </testsuite>
+</testsuites>
