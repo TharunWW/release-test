@@ -27,8 +27,11 @@
     "extends": ["react-app"]
   },
   "jest": {
-    "roots": ["<rootDir>/src", "<rootDir>/tests"],
-    "setupFilesAfterEach": []
+    "testMatch": [
+      "<rootDir>/src/**/__tests__/**/*.{js,jsx}",
+      "<rootDir>/src/**/*.{spec,test}.{js,jsx}",
+      "<rootDir>/tests/**/*.{spec,test}.{js,jsx}"
+    ]
   },
   "browserslist": {
     "production": [">0.2%", "not dead", "not op_mini all"],
