@@ -1,0 +1,139 @@
+name: aidlc-verify
+
+on:
+  push:
+    branches: ['aidlc/web_app-1']
+    paths: ['artifacts/verify/.aidlc-run-verify']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: user
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: task_manager_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U user"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    env:
+      DATABASE_URL: postgresql://user:password@localhost:5432/task_manager_test?schema=public
+      JWT_SECRET: ci-test-jwt-secret-not-for-production
+      PORT: 4000
+      ADMIN_SEED_EMAIL: admin@test.com
+      ADMIN_SEED_PASSWORD: CiTestAdminPass123!
+      CORS_ORIGIN: http://localhost:3000
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # ---------------- Backend API (code/backend) ----------------
+
+      - name: Backend - install dependencies
+        working-directory: code/backend
+        run: npm install
+
+      - name: Backend - install CI-only test reporter (not committed to package.json)
+        working-directory: code/backend
+        run: npm install --no-save jest-junit
+
+      - name: Backend - syntax check (compile gate)
+        working-directory: code/backend
+        run: find src -name "*.js" -exec node --check {} \;
+
+      - name: Backend - prisma generate
+        working-directory: code/backend
+        run: npm run prisma:generate
+
+      - name: Backend - sync schema to test database
+        working-directory: code/backend
+        run: npx prisma db push --accept-data-loss
+
+      - name: Backend - run unit + integration tests with coverage
+        working-directory: code/backend
+        env:
+          JEST_JUNIT_OUTPUT_DIR: ${{ github.workspace }}/artifacts/verify
+          JEST_JUNIT_OUTPUT_NAME: test-results-backend.xml
+        run: |
+          mkdir -p ${{ github.workspace }}/artifacts/verify/coverage/backend
+          npm test -- --coverage \
+            --coverageDirectory=${{ github.workspace }}/artifacts/verify/coverage/backend \
+            --coverageReporters=json --coverageReporters=json-summary --coverageReporters=lcov --coverageReporters=text-summary \
+            --reporters=default --reporters=jest-junit
+
+      # ---------------- Frontend Web App (code/frontend) ----------------
+
+      - name: Frontend - install dependencies
+        working-directory: code/frontend
+        run: npm install
+
+      - name: Frontend - install CI-only test reporter (not committed to package.json)
+        working-directory: code/frontend
+        run: npm install --no-save jest-junit
+
+      - name: Frontend - production build (compile gate)
+        working-directory: code/frontend
+        run: npm run build
+
+      - name: Frontend - run unit tests with coverage
+        working-directory: code/frontend
+        env:
+          CI: 'true'
+          JEST_JUNIT_OUTPUT_DIR: ${{ github.workspace }}/artifacts/verify
+          JEST_JUNIT_OUTPUT_NAME: test-results-frontend.xml
+        run: |
+          mkdir -p ${{ github.workspace }}/artifacts/verify/coverage/frontend
+          npm test -- --coverage --watchAll=false \
+            --coverageDirectory=${{ github.workspace }}/artifacts/verify/coverage/frontend \
+            --coverageReporters=json --coverageReporters=json-summary --coverageReporters=lcov --coverageReporters=text-summary \
+            --reporters=default --reporters=jest-junit
+
+      # ---------------- Publish results ----------------
+
+      - name: Merge JUnit results into a single test-results.xml
+        if: ${{ !cancelled() }}
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          import os
+
+          base = os.path.join(os.environ["GITHUB_WORKSPACE"], "artifacts", "verify")
+          files = ["test-results-backend.xml", "test-results-frontend.xml"]
+          root = ET.Element("testsuites")
+          for f in files:
+              path = os.path.join(base, f)
+              if not os.path.exists(path):
+                  continue
+              tree = ET.parse(path)
+              r = tree.getroot()
+              suites = [r] if r.tag == "testsuite" else list(r)
+              for s in suites:
+                  root.append(s)
+          ET.ElementTree(root).write(os.path.join(base, "test-results.xml"))
+          PY
+
+      - name: Commit coverage and test-result artifacts back to branch
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          git config user.email "aidlc-ci@pipeline"
+          git config user.name "AIDLC CI"
+          git add artifacts/verify/
+          git commit -m "ci: publish verify artifacts [skip ci]" || echo "Nothing to commit"
+          git push origin "HEAD:${{ github.ref_name }}"
