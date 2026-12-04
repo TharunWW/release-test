@@ -27,3 +27,13 @@ output "iam_instance_profile_name" {
   description = "IAM instance profile name attached to the application instance (used by the deploy script's SSM Run Command)"
   value       = aws_iam_instance_profile.app_instance.name
 }
+
+output "app_url" {
+  description = "Public URL of the deployed application (nginx on the Elastic IP, serving the frontend and proxying /api)"
+  value       = "http://${aws_eip.app.public_ip}"
+}
+
+output "health_check_url" {
+  description = "URL the release pipeline polls after deployment to confirm the app is answering (backend /health, proxied by nginx)"
+  value       = "http://${aws_eip.app.public_ip}/health"
+}
