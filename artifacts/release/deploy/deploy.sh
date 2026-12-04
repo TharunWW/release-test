@@ -78,11 +78,20 @@ aws s3 cp "$REMOTE_SCRIPT" "s3://${DEPLOY_BUCKET}/releases/${GIT_SHA}/remote-dep
 # first time — the SSM agent is pre-installed on Amazon Linux 2023, but its
 # first registration handshake competes with the rest of first-boot work
 # (cloud-init, the user_data package installs, routing coming up) and has
-# been observed to take upward of 5 minutes on a cold instance. The previous
-# revision of this script gave up after 30 attempts * 10s = 5 minutes, which
-# failed an otherwise-healthy deploy before the instance had finished
-# registering. Widened to 90 attempts * 10s = 15 minutes before declaring it
-# a real failure.
+# been observed to take upward of 5 minutes on a cold instance. Widened to
+# 90 attempts * 10s = 15 minutes before declaring it a real failure.
+#
+# IMPORTANT (this run): this exact instance has now failed to register twice
+# in a row (once at 5 min, once at 15 min) despite the IAM role already
+# having AmazonSSMManagedInstanceCore attached since well before this
+# instance was created — so a missing/late policy attachment is no longer a
+# credible explanation for THIS instance. Rather than guess a fourth time,
+# this script now captures the instance's actual EC2 console output (the
+# serial/boot console — covers cloud-init and kernel/boot messages, which is
+# where a real SSM Agent startup failure, a stuck user_data script under
+# `set -e`, or a networking problem would actually show up) and its instance
+# status checks, and prints both to the pipeline log on failure, so the next
+# diagnosis is based on real evidence instead of another guess.
 echo "==> Waiting for instance ${INSTANCE_ID} to register with Systems Manager"
 REGISTERED=false
 for i in $(seq 1 90); do
@@ -98,7 +107,15 @@ for i in $(seq 1 90); do
   sleep 10
 done
 if [ "$REGISTERED" != "true" ]; then
-  echo "##[error]Instance ${INSTANCE_ID} never registered with Systems Manager after 15 minutes. Check its IAM role has AmazonSSMManagedInstanceCore and outbound internet access."
+  echo "##[error]Instance ${INSTANCE_ID} never registered with Systems Manager after 15 minutes."
+  echo "==> DIAGNOSTIC: instance status checks"
+  aws ec2 describe-instance-status --region "$REGION" --instance-ids "$INSTANCE_ID" --include-all-instances 2>&1 || echo "describe-instance-status failed"
+  echo "==> DIAGNOSTIC: instance console output (last 300 lines)"
+  aws ec2 get-console-output --region "$REGION" --instance-id "$INSTANCE_ID" --output text 2>&1 | tail -n 300 || echo "get-console-output failed or returned nothing yet"
+  echo "==> DIAGNOSTIC: instance network/role summary"
+  aws ec2 describe-instances --region "$REGION" --instance-ids "$INSTANCE_ID" \
+    --query 'Reservations[0].Instances[0].{State:State.Name,PublicIp:PublicIpAddress,SubnetId:SubnetId,IamProfile:IamInstanceProfile.Arn,SGs:SecurityGroups[*].GroupId,MetadataOptions:MetadataOptions}' \
+    --output json 2>&1 || echo "describe-instances summary failed"
   exit 1
 fi
 
