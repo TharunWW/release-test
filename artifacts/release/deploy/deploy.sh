@@ -9,24 +9,17 @@
 #
 # What this does:
 #   1. Builds the backend (npm install --omit=dev) and the frontend (npm install &&
-#      npm run build, pointed at the instance's own public IP so the built SPA calls the
-#      right origin). `npm install` is used rather than `npm ci` because neither unit's
-#      code generation produced a package-lock.json file.
+#      npm run build, pointed at the instance's own public IP). `npm install` is used
+#      rather than `npm ci` because neither unit has a package-lock.json.
 #   2. Uploads both as tarballs to the Terraform-created S3 deploy-artifacts bucket.
-#   3. Uses AWS Systems Manager Run Command (no SSH key, no open SSH port - the instance's
-#      own IAM instance profile already grants it S3 read + Secrets Manager read) to:
-#        - pull the tarballs down onto the instance
-#        - fetch the JWT signing secret from Secrets Manager and write the backend's .env
-#        - (re)install a systemd unit for the backend and an nginx vhost that serves the
-#          frontend's static build and reverse-proxies /api and /health to the backend
-#        - start/restart both and confirm the app answers locally on the instance
+#   3. Uses AWS Systems Manager Run Command (no SSH) to pull the tarballs onto the instance,
+#      write the backend .env from Secrets Manager, install a systemd unit for the backend
+#      and an nginx vhost (static frontend + reverse proxy for /api and /health), start both,
+#      and check the app answers locally - retrying while the backend starts, and printing
+#      the backend journal and nginx status if it never does.
 #   4. Waits for the SSM command to finish and fails loudly if it didn't succeed.
 #
-# The SSM wait loop shows the real AWS error (it is no longer swallowed) and, if the
-# instance never registers, prints the instance state and console output for diagnosis.
-#
-# The "Check the application is up" step in the pipeline (outside this script) then polls
-# the public health_check_url Terraform output until it answers, as the final proof.
+# The pipeline's "Check the application is up" step then polls the public health_check_url.
 
 set -euo pipefail
 
@@ -68,11 +61,9 @@ for i in $(seq 1 30); do
 done
 if [ "$SSM_ONLINE" != "true" ]; then
   echo "##[error]Instance ${INSTANCE_ID} never registered Online with SSM - cannot deploy without SSH."
-  echo "--- diagnostics: instance state, IAM profile, public IP ---"
   aws ec2 describe-instances --instance-ids "$INSTANCE_ID" --region "$REGION" \
     --query "Reservations[0].Instances[0].{State:State.Name,Profile:IamInstanceProfile.Arn,PublicIp:PublicIpAddress,Subnet:SubnetId}" \
     --output table || true
-  echo "--- diagnostics: instance console output (tail) ---"
   aws ec2 get-console-output --instance-id "$INSTANCE_ID" --region "$REGION" --latest \
     --query Output --output text 2>&1 | tail -n 60 || true
   exit 1
@@ -163,9 +154,26 @@ systemctl restart leave-mgmt-backend
 systemctl enable nginx
 systemctl restart nginx
 
-sleep 3
-echo "--- local health check on the instance ---"
-curl -sf http://127.0.0.1/health
+echo "--- local health check on the instance (retrying while the backend starts) ---"
+OK=0
+for n in \$(seq 1 20); do
+  if curl -sf http://127.0.0.1:5000/health >/dev/null; then OK=1; break; fi
+  sleep 3
+done
+if [ "\$OK" != "1" ]; then
+  echo "Backend did not answer on :5000. Diagnostics:"
+  systemctl status leave-mgmt-backend --no-pager || true
+  journalctl -u leave-mgmt-backend --no-pager -n 60 || true
+  exit 1
+fi
+echo "backend /health OK"
+if ! curl -sf http://127.0.0.1/health; then
+  echo "nginx did not proxy /health. Diagnostics:"
+  nginx -t 2>&1 || true
+  systemctl status nginx --no-pager || true
+  tail -n 30 /var/log/nginx/error.log || true
+  exit 1
+fi
 echo ""
 echo "--- backend process status ---"
 systemctl is-active leave-mgmt-backend
@@ -181,16 +189,17 @@ COMMAND_ID=$(aws ssm send-command \
 
 echo "SSM command id: ${COMMAND_ID} - waiting for completion..."
 STATUS="Pending"
-for i in $(seq 1 30); do
+for i in $(seq 1 40); do
   STATUS=$(aws ssm get-command-invocation \
     --command-id "$COMMAND_ID" --instance-id "$INSTANCE_ID" --region "$REGION" \
     --query "Status" --output text 2>/dev/null || echo "Pending")
-  echo "Attempt $i/30: status=${STATUS}"
+  echo "Attempt $i/40: status=${STATUS}"
   case "$STATUS" in
     Success) break ;;
     Failed|Cancelled|TimedOut)
       echo "##[error]SSM deployment command finished with status: ${STATUS}"
-      aws ssm get-command-invocation --command-id "$COMMAND_ID" --instance-id "$INSTANCE_ID" --region "$REGION" || true
+      aws ssm get-command-invocation --command-id "$COMMAND_ID" --instance-id "$INSTANCE_ID" --region "$REGION" \
+        --query "{Out:StandardOutputContent,Err:StandardErrorContent}" --output json || true
       exit 1
       ;;
   esac
