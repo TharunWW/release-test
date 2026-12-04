@@ -8,8 +8,10 @@
 #   - $AIDLC_WORKSPACE is the repo root (so code/backend, code/frontend resolve).
 #
 # What this does:
-#   1. Builds the backend (npm ci --omit=dev) and the frontend (npm ci && npm run build,
-#      pointed at the instance's own public IP so the built SPA calls the right origin).
+#   1. Builds the backend (npm install --omit=dev) and the frontend (npm install &&
+#      npm run build, pointed at the instance's own public IP so the built SPA calls the
+#      right origin). `npm install` is used rather than `npm ci` because neither unit's
+#      code generation produced a package-lock.json file.
 #   2. Uploads both as tarballs to the Terraform-created S3 deploy-artifacts bucket.
 #   3. Uses AWS Systems Manager Run Command (no SSH key, no open SSH port - the instance's
 #      own IAM instance profile already grants it S3 read + Secrets Manager read) to:
@@ -34,13 +36,13 @@ REGION="${AWS_REGION:-${AWS_DEFAULT_REGION:?missing AWS region}}"
 
 echo "=== [1/4] Building backend artifact ==="
 cd "$WORKSPACE/code/backend"
-npm ci --omit=dev
+npm install --omit=dev
 rm -f /tmp/backend.tar.gz
 tar czf /tmp/backend.tar.gz --exclude='./data' --exclude='./tests' --exclude='./.env' .
 
 echo "=== [1/4] Building frontend artifact (API base = http://${PUBLIC_IP}) ==="
 cd "$WORKSPACE/code/frontend"
-npm ci
+npm install
 VITE_API_BASE_URL="http://${PUBLIC_IP}" npm run build
 rm -f /tmp/frontend.tar.gz
 tar czf /tmp/frontend.tar.gz -C dist .
