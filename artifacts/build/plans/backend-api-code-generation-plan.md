@@ -17,16 +17,17 @@
 
 ## Step 1: Foundation — project structure, Prisma schema, config, auth utilities
 
-- [ ] `code/backend/package.json` — dependencies (express, @prisma/client, prisma, bcrypt, jsonwebtoken, cors, dotenv), devDependencies (jest, supertest), scripts (`start`, `dev`, `test`, `prisma:generate`, `prisma:migrate`)
-- [ ] `code/backend/.env.example` — documents `DATABASE_URL`, `JWT_SECRET`, `PORT`, `ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD`, `CORS_ORIGIN` (per `infrastructure-design.md` §4)
-- [ ] `code/backend/.gitignore` — `node_modules/`, `.env`, `/generated`, etc.
-- [ ] `code/backend/prisma/schema.prisma` — `User` and `Task` models per `domain-entities.md` (role enum, unique case-insensitive-handled email, `Task.ownerId` FK with `onDelete: Cascade`)
-- [ ] `code/backend/src/config/env.js` — loads and validates required env vars, exports typed config object
-- [ ] `code/backend/src/db/prismaClient.js` — single shared `PrismaClient` instance (singleton)
-- [ ] `code/backend/src/utils/passwordHasher.js` — `hash(plainPassword)`, `verify(plainPassword, hash)` (BR-05, BR-02)
-- [ ] `code/backend/src/utils/tokenService.js` — `issue(userId, role)`, `verify(token)`, 1-hour expiry (BR-06, BR-07)
-- [ ] `code/backend/tests/unit/passwordHasher.test.js`
-- [ ] `code/backend/tests/unit/tokenService.test.js`
+- [x] `code/backend/package.json` — dependencies (express, @prisma/client, prisma, bcrypt, jsonwebtoken, cors, dotenv), devDependencies (jest, supertest), scripts (`start`, `dev`, `test`, `prisma:generate`, `prisma:migrate`)
+- [x] `code/backend/.env.example` — documents `DATABASE_URL`, `JWT_SECRET`, `PORT`, `ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD`, `CORS_ORIGIN` (per `infrastructure-design.md` §4)
+- [x] `code/backend/.gitignore` — `node_modules/`, `.env`, `/generated`, etc.
+- [x] `code/backend/prisma/schema.prisma` — `User` and `Task` models per `domain-entities.md` (role enum, unique case-insensitive-handled email, `Task.ownerId` FK with `onDelete: Cascade`)
+- [x] `code/backend/src/config/env.js` — loads and validates required env vars, exports typed config object
+- [x] `code/backend/src/db/prismaClient.js` — single shared `PrismaClient` instance (singleton)
+- [x] `code/backend/src/utils/passwordHasher.js` — `hash(plainPassword)`, `verify(plainPassword, hash)` (BR-05, BR-02)
+- [x] `code/backend/src/utils/tokenService.js` — `issue(userId, role)`, `verify(token)`, 1-hour expiry (BR-06, BR-07)
+- [x] `code/backend/tests/setupEnv.js` — Jest setup file providing default test env vars (discovered during generation; added to the File to User Story Map)
+- [x] `code/backend/tests/unit/passwordHasher.test.js`
+- [x] `code/backend/tests/unit/tokenService.test.js`
 
 ## Step 2: Business logic & API — middleware, data access, controllers, routes, admin seeder, app bootstrap
 
@@ -75,6 +76,7 @@
 | code/backend/src/db/prismaClient.js | US-01: Register; US-02: Login; US-03: Create Task; US-04: View My Tasks; US-05: Edit My Task; US-06: Delete My Task; US-07: View All Users; US-08: View All Tasks; US-09: Change User Role; US-10: Delete User |
 | code/backend/src/utils/passwordHasher.js | US-01: Register; US-02: Login |
 | code/backend/src/utils/tokenService.js | US-02: Login |
+| code/backend/tests/setupEnv.js | US-01: Register; US-02: Login; US-03: Create Task; US-04: View My Tasks; US-05: Edit My Task; US-06: Delete My Task; US-07: View All Users; US-08: View All Tasks; US-09: Change User Role; US-10: Delete User |
 | code/backend/tests/unit/passwordHasher.test.js | US-01: Register; US-02: Login |
 | code/backend/tests/unit/tokenService.test.js | US-02: Login |
 | code/backend/src/dataAccess/userDataAccess.js | US-01: Register; US-02: Login; US-07: View All Users; US-09: Change User Role; US-10: Delete User |
@@ -105,4 +107,4 @@
 | code/README.md | US-01: Register; US-02: Login; US-03: Create Task; US-04: View My Tasks; US-05: Edit My Task; US-06: Delete My Task; US-07: View All Users; US-08: View All Tasks; US-09: Change User Role; US-10: Delete User |
 | artifacts/build/backend-api/docs/api-reference.md | US-01: Register; US-02: Login; US-03: Create Task; US-04: View My Tasks; US-05: Edit My Task; US-06: Delete My Task; US-07: View All Users; US-08: View All Tasks; US-09: Change User Role; US-10: Delete User |
 
-**Self-check**: 33 planned `code/`+docs files above == 33 rows in this map. ✅
+**Self-check**: 34 planned `code/`+docs files above == 34 rows in this map (33 original + 1 discovered: `tests/setupEnv.js`). ✅
