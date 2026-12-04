@@ -26,7 +26,8 @@ locals {
 }
 
 # ---------------------------------------------------------------------------
-# AMI lookup — latest Amazon Linux 2023
+# AMI lookup — latest standard Amazon Linux 2023 (NOT the "minimal" variant,
+# which ships without the SSM agent).
 # ---------------------------------------------------------------------------
 data "aws_ami" "al2023" {
   most_recent = true
@@ -34,7 +35,7 @@ data "aws_ami" "al2023" {
 
   filter {
     name   = "name"
-    values = ["al2023-ami-*-x86_64"]
+    values = ["al2023-ami-2023*-x86_64"]
   }
 
   filter {
@@ -238,8 +239,7 @@ resource "aws_instance" "app" {
   vpc_security_group_ids = [aws_security_group.app.id]
   iam_instance_profile   = aws_iam_instance_profile.app_instance.name
 
-  # Changing user_data replaces the instance so it boots fresh with the
-  # instance profile already in place and the SSM agent explicitly started.
+  # Changing user_data or the AMI replaces the instance so it boots fresh.
   user_data_replace_on_change = true
 
   metadata_options {
@@ -250,7 +250,9 @@ resource "aws_instance" "app" {
 
   user_data = <<-EOF
     #!/bin/bash
-    # Start the SSM agent first so deployment can reach the instance.
+    # Make sure the SSM agent is installed and running first, so deployment can
+    # reach the instance (it is absent from the minimal AL2023 image).
+    dnf install -y amazon-ssm-agent || true
     systemctl enable amazon-ssm-agent || true
     systemctl restart amazon-ssm-agent || true
     set -e
