@@ -1,30 +1,51 @@
-# Deployment Execution Plan
 
-**Project**: Leave Management System   **Cloud**: AWS   **Region**: us-east-1   **CI**: GitHub Actions
+# Deployment Execution Plan — Leave Management System (v1)
 
-## Resources to create
+**Cloud**: AWS | **Region**: us-east-1 | **Account**: 869588908060
+**Based on**: `release/plans/deployment-profile.md`
 
-| # | Resource | Type (Terraform) | Name | Size / tier | Hosts / purpose |
-|---|---|---|---|---|---|
-| 1 | Project VPC | aws_vpc | lms-vpc-\<suffix\> | 10.42.0.0/16 | Isolated network for this project (no default VPC relied upon) |
-| 2 | Internet gateway | aws_internet_gateway | lms-igw-\<suffix\> | — | Public internet access for the subnet |
-| 3 | Public subnet | aws_subnet | lms-subnet-\<suffix\> | 10.42.1.0/24, 1 AZ | Hosts the EC2 instance |
-| 4 | Route table + association | aws_route_table / aws_route_table_association | lms-rt-\<suffix\> | — | Routes subnet traffic to the internet gateway |
-| 5 | Security group | aws_security_group | lms-sg-\<suffix\> | — | Inbound: TCP 80 (HTTP) from anywhere. No SSH port open. Outbound: all |
-| 6 | IAM role + instance profile | aws_iam_role / aws_iam_instance_profile | lms-ec2-role-\<suffix\> | — | Lets the instance use SSM Session Manager (no SSH key) and read its JWT secret from Secrets Manager |
-| 7 | JWT secret (generated) | random_password + aws_secretsmanager_secret(+version) | lms-jwt-secret-\<suffix\> | 48 chars | The backend's `JWT_SECRET` — generated once, never hand-written |
-| 8 | EC2 instance | aws_instance | lms-app-\<suffix\> | t3.micro, Amazon Linux 2023 | Runs the Node/Express backend (PM2) + nginx reverse proxy + static frontend build |
-| 9 | Elastic IP (+ association) | aws_eip / aws_eip_association | lms-eip-\<suffix\> | — | Stable public address for the app, independent of instance restarts |
+> **Approving this plan approves Terraform creating every resource below in AWS account
+> `869588908060`, region `us-east-1`, and incurring the ~$8–10/month cost estimated in the
+> deployment profile.**
 
-## Design mapping
-N/A — Infrastructure Design was skipped for this Simple workflow; this plan was derived directly from Build's actual stack (see `deployment-profile.md`), not mapped from a prior cloud-specific design.
+## Resources to be Created (Operations stage — infrastructure only, no app deployed yet)
 
-## How it is created
-1. AI-DLC's release pipeline runs on GitHub Actions: installs Terraform, creates the Terraform state storage if missing (an S3 bucket), then runs `terraform init`, `plan` and `apply` on the three Terraform files.
-2. The plan and the (non-sensitive) outputs are committed to `artifacts/release/results/`.
+| # | Resource | Terraform type | Purpose |
+|---|---|---|---|
+| 1 | Default VPC lookup | `data.aws_vpc.default` | Use the account's existing default VPC — no new VPC created |
+| 2 | Default subnets lookup | `data.aws_subnets.default` | Pick a subnet in the default VPC for the instance |
+| 3 | Latest Amazon Linux 2023 AMI lookup | `data.aws_ami.al2023` | Base OS image for the instance |
+| 4 | Application security group | `aws_security_group.app_sg` | Inbound: TCP 80 (HTTP) from `0.0.0.0/0`. Outbound: all. No SSH port opened. |
+| 5 | JWT signing secret value | `random_password.jwt_secret` | Generates a random 48-char secret — never written to any file or variable |
+| 6 | Secrets Manager secret | `aws_secretsmanager_secret.jwt_secret` + `aws_secretsmanager_secret_version.jwt_secret` | Stores the JWT secret for the backend to read at runtime |
+| 7 | EC2 IAM role | `aws_iam_role.app_instance_role` | Assumed by the EC2 instance |
+| 8 | SSM managed-instance policy attachment | `aws_iam_role_policy_attachment.ssm_core` | Lets AWS Systems Manager manage/run commands on the instance (no SSH needed) |
+| 9 | Secrets read policy | `aws_iam_role_policy.secrets_read` | Grants the instance role `secretsmanager:GetSecretValue` on only the one JWT secret above |
+| 10 | EC2 instance profile | `aws_iam_instance_profile.app_instance_profile` | Attaches the role to the instance |
+| 11 | Application server | `aws_instance.app_server` (`t3.micro`) | Runs Node.js + nginx; `user_data` installs Node.js, nginx and confirms the SSM agent is running (preinstalled on AL2023) |
+| 12 | Elastic IP | `aws_eip.app_eip` | Stable public address for the instance, independent of stop/start |
 
-## Not in this step
-The application code is not deployed yet — this step only creates the server, network, security group, IAM role and secret it will run on. The next stage (Deployment) builds the frontend, copies both units onto this instance, and starts the app.
+## Outputs Published (non-sensitive only)
+- `app_url` — `http://<elastic-ip>`
+- `health_check_url` — `http://<elastic-ip>/api/health`
+- `instance_id` — for the Deployment stage's SSM-based deploy script to target
+- `secret_arn` — ARN only (not the secret value) for the deploy script/instance to reference
 
-## Cost note
-Roughly **$8–10/month** once created — mainly the `t3.micro` instance (~$7.50/mo); the Elastic IP is free while attached to a running instance, and the Secrets Manager secret is ~$0.40/mo. Billed to AWS account `869588908060`.
+## What Happens After Approval
+1. You approve this plan (below).
+2. `release/terraform/main.tf`, `variables.tf`, `outputs.tf` and `release/cicd/release-pipeline.yml`
+   are written (exact pipeline content is pre-generated — not authored by me) and sent for
+   your approval.
+3. Once those are approved, the release pipeline is registered and triggered. It installs
+   Terraform, creates the S3 state bucket if missing, and runs `init` / `plan` / `apply`.
+4. `terraform-plan.txt` and `terraform-outputs.json` are committed back to the branch by the
+   pipeline, and the `deployment-runbook.md` / `release-summary.md` are written from those
+   real results.
+5. No application code is deployed in this stage — that happens next, in the Deployment stage,
+   once Operations is approved and provisioned.
+
+## Explicitly Not Created
+- ❌ No new VPC, NAT gateway, or load balancer
+- ❌ No RDS/managed database (SQLite is a local file on the instance's disk)
+- ❌ No SSH key pair or open port 22
+- ❌ No `.tfvars`, `.env`, or any file containing the JWT secret value or AWS credentials
