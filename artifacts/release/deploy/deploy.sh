@@ -73,9 +73,19 @@ EOF
 
 aws s3 cp "$REMOTE_SCRIPT" "s3://${DEPLOY_BUCKET}/releases/${GIT_SHA}/remote-deploy.sh" --region "$REGION" --only-show-errors
 
+# A freshly-launched (or just-replaced) EC2 instance can take noticeably
+# longer than a few minutes to appear in Systems Manager's inventory the
+# first time — the SSM agent is pre-installed on Amazon Linux 2023, but its
+# first registration handshake competes with the rest of first-boot work
+# (cloud-init, the user_data package installs, routing coming up) and has
+# been observed to take upward of 5 minutes on a cold instance. The previous
+# revision of this script gave up after 30 attempts * 10s = 5 minutes, which
+# failed an otherwise-healthy deploy before the instance had finished
+# registering. Widened to 90 attempts * 10s = 15 minutes before declaring it
+# a real failure.
 echo "==> Waiting for instance ${INSTANCE_ID} to register with Systems Manager"
 REGISTERED=false
-for i in $(seq 1 30); do
+for i in $(seq 1 90); do
   COUNT=$(aws ssm describe-instance-information --region "$REGION" \
     --filters "Key=InstanceIds,Values=${INSTANCE_ID}" \
     --query 'length(InstanceInformationList)' --output text 2>/dev/null || echo 0)
@@ -84,11 +94,11 @@ for i in $(seq 1 30); do
     REGISTERED=true
     break
   fi
-  echo "Attempt ${i}/30: not yet registered - waiting 10s"
+  echo "Attempt ${i}/90: not yet registered - waiting 10s"
   sleep 10
 done
 if [ "$REGISTERED" != "true" ]; then
-  echo "##[error]Instance ${INSTANCE_ID} never registered with Systems Manager. Check its IAM role has AmazonSSMManagedInstanceCore and outbound internet access."
+  echo "##[error]Instance ${INSTANCE_ID} never registered with Systems Manager after 15 minutes. Check its IAM role has AmazonSSMManagedInstanceCore and outbound internet access."
   exit 1
 fi
 
