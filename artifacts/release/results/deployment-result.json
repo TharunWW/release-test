@@ -1,0 +1,7 @@
+{
+  "app_url": "http://35.170.206.157",
+  "health_check_url": "http://35.170.206.157/health",
+  "http_code": "200",
+  "healthy": true,
+  "checked_at": "2026-12-04T18:59:56Z"
+}
