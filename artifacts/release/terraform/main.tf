@@ -293,11 +293,33 @@ resource "aws_instance" "backend" {
   subnet_id              = aws_subnet.public_a.id
   vpc_security_group_ids = [aws_security_group.backend.id]
   iam_instance_profile   = aws_iam_instance_profile.backend.name
-  depends_on             = [aws_route_table_association.public_a]
+
+  # IMPORTANT: the instance only *references* the instance profile
+  # (aws_iam_instance_profile.backend.name) — Terraform does NOT infer from
+  # that reference that the instance must also wait for the
+  # AmazonSSMManagedInstanceCore policy to actually finish attaching to the
+  # role (aws_iam_role_policy_attachment.ssm), because the instance profile
+  # resource itself doesn't depend on that attachment either. Previously the
+  # instance could launch (and the SSM Agent could attempt its very first
+  # registration handshake) before the managed policy was attached to the
+  # role — the agent's first registration attempt then failed with
+  # AccessDenied and never retried successfully afterward, even 15+ minutes
+  # and across multiple deploy runs later, because the instance itself never
+  # got recreated after the policy was in place. Explicitly depending on the
+  # policy attachment (in addition to the route table association, needed so
+  # the instance has outbound internet access at boot) guarantees correct
+  # ordering on every future apply.
+  depends_on = [
+    aws_route_table_association.public_a,
+    aws_iam_role_policy_attachment.ssm,
+  ]
 
   user_data = <<-EOT
     #!/bin/bash
     set -euo pipefail
+    # (v2: relaunched so the SSM-core policy is guaranteed attached to the
+    # instance role before the SSM Agent's first registration attempt — see
+    # the depends_on note above.)
     dnf install -y nodejs npm awscli jq 2>/dev/null || yum install -y nodejs npm awscli jq
     mkdir -p /opt/app
     DB_PASSWORD=$(aws secretsmanager get-secret-value --region ${var.region} --secret-id ${aws_secretsmanager_secret.db_password.arn} --query SecretString --output text)
