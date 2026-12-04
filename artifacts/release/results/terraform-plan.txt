@@ -1,5 +1,28 @@
 
-No changes. Your infrastructure matches the configuration.
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  ~ update in-place
 
-Terraform has compared your real infrastructure against your configuration
-and found no differences, so no changes are needed.
+Terraform will perform the following actions:
+
+  # aws_instance.backend will be updated in-place
+  ~ resource "aws_instance" "backend" {
+        id                                   = "i-05fb8dcc3478d6df8"
+      ~ public_dns                           = "ec2-50-17-33-141.compute-1.amazonaws.com" -> (known after apply)
+      ~ public_ip                            = "50.17.33.141" -> (known after apply)
+        tags                                 = {
+            "Name"          = "ec2-backend-8695a"
+            "aidlc_project" = "8695a"
+            "managed_by"    = "aidlc"
+        }
+      ~ user_data                            = "96f0d6d28617359a07fbee2b0ffa31e4250d6939" -> "449fa6265691f7e24c9c51cf2d7f6929c04221c9"
+        # (37 unchanged attributes hidden)
+
+        # (8 unchanged blocks hidden)
+    }
+
+Plan: 0 to add, 1 to change, 0 to destroy.
+
+Changes to Outputs:
+  ~ backend_url                     = "http://ec2-50-17-33-141.compute-1.amazonaws.com" -> (known after apply)
+  ~ health_check_url                = "http://ec2-50-17-33-141.compute-1.amazonaws.com/health" -> (known after apply)

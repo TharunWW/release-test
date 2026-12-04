@@ -17,7 +17,7 @@
   "backend_url": {
     "sensitive": false,
     "type": "string",
-    "value": "http://ec2-50-17-33-141.compute-1.amazonaws.com"
+    "value": "http://ec2-98-84-125-75.compute-1.amazonaws.com"
   },
   "db_password_secret_name": {
     "sensitive": false,
@@ -37,7 +37,7 @@
   "health_check_url": {
     "sensitive": false,
     "type": "string",
-    "value": "http://ec2-50-17-33-141.compute-1.amazonaws.com/health"
+    "value": "http://ec2-98-84-125-75.compute-1.amazonaws.com/health"
   },
   "jwt_secret_name": {
     "sensitive": false,
