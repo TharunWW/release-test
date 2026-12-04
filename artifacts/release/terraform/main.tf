@@ -43,15 +43,64 @@ data "aws_ami" "al2023" {
   }
 }
 
-data "aws_vpc" "default" {
-  default = true
+# ---------------------------------------------------------------------------
+# Networking — this project owns a small dedicated VPC rather than relying on
+# an account's "default VPC", which is not guaranteed to exist (it does not,
+# in this account/region: Terraform confirmed "no matching EC2 VPC found").
+# ---------------------------------------------------------------------------
+data "aws_availability_zones" "available" {
+  state = "available"
 }
 
-data "aws_subnets" "default" {
-  filter {
-    name   = "vpc-id"
-    values = [data.aws_vpc.default.id]
+resource "aws_vpc" "app" {
+  cidr_block           = "10.42.0.0/16"
+  enable_dns_support   = true
+  enable_dns_hostnames = true
+
+  tags = {
+    Name    = "${local.project_name}-vpc"
+    Project = "leave-management-system"
   }
+}
+
+resource "aws_subnet" "app_public" {
+  vpc_id                  = aws_vpc.app.id
+  cidr_block              = "10.42.1.0/24"
+  availability_zone       = data.aws_availability_zones.available.names[0]
+  map_public_ip_on_launch = true
+
+  tags = {
+    Name    = "${local.project_name}-public-subnet"
+    Project = "leave-management-system"
+  }
+}
+
+resource "aws_internet_gateway" "app" {
+  vpc_id = aws_vpc.app.id
+
+  tags = {
+    Name    = "${local.project_name}-igw"
+    Project = "leave-management-system"
+  }
+}
+
+resource "aws_route_table" "app_public" {
+  vpc_id = aws_vpc.app.id
+
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_internet_gateway.app.id
+  }
+
+  tags = {
+    Name    = "${local.project_name}-public-rt"
+    Project = "leave-management-system"
+  }
+}
+
+resource "aws_route_table_association" "app_public" {
+  subnet_id      = aws_subnet.app_public.id
+  route_table_id = aws_route_table.app_public.id
 }
 
 # ---------------------------------------------------------------------------
@@ -60,7 +109,7 @@ data "aws_subnets" "default" {
 resource "aws_security_group" "app" {
   name        = "${local.project_name}-sg"
   description = "Allow inbound HTTP/HTTPS; no SSH port open (SSM-managed access only)"
-  vpc_id      = data.aws_vpc.default.id
+  vpc_id      = aws_vpc.app.id
 
   ingress {
     description = "HTTP"
@@ -185,7 +234,7 @@ resource "aws_iam_instance_profile" "app_instance" {
 resource "aws_instance" "app" {
   ami                    = data.aws_ami.al2023.id
   instance_type          = var.instance_type
-  subnet_id              = data.aws_subnets.default.ids[0]
+  subnet_id              = aws_subnet.app_public.id
   vpc_security_group_ids = [aws_security_group.app.id]
   iam_instance_profile   = aws_iam_instance_profile.app_instance.name
 
@@ -202,6 +251,8 @@ resource "aws_instance" "app" {
     Name    = "${local.project_name}-app"
     Project = "leave-management-system"
   }
+
+  depends_on = [aws_route_table_association.app_public]
 }
 
 resource "aws_eip" "app" {
