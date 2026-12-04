@@ -1,8 +1,4 @@
-# User Requirement (Version 1)
-
-**Date captured**: 2026-12-04
-
-## Original Request (verbatim)
+# User Initial Request
 
 Build a simple Task Manager web app and release it.
 
