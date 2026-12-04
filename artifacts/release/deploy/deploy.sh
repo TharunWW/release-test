@@ -8,11 +8,13 @@
 #   - $AIDLC_WORKSPACE is the repo root (so code/backend, code/frontend resolve).
 #
 # What this does:
-#   1. Builds the backend (npm install --omit=dev) and the frontend (npm install &&
-#      npm run build, pointed at the instance's own public IP). `npm install` is used
-#      rather than `npm ci` because neither unit has a package-lock.json.
+#   1. Packages the backend source WITHOUT node_modules (its native module better-sqlite3 must be
+#      compiled on the instance itself - a binary built on the CI runner needs a newer glibc than
+#      Amazon Linux 2023 has) and builds the frontend (npm install && npm run build, pointed at
+#      the instance's own public IP). `npm install` is used because there is no package-lock.json.
 #   2. Uploads both as tarballs to the Terraform-created S3 deploy-artifacts bucket.
 #   3. Uses AWS Systems Manager Run Command (no SSH) to pull the tarballs onto the instance,
+#      install build tools, run `npm install --omit=dev --build-from-source` for the backend,
 #      write the backend .env from Secrets Manager, install a systemd unit for the backend
 #      and an nginx vhost (static frontend + reverse proxy for /api and /health), start both,
 #      and check the app answers locally - retrying while the backend starts, and printing
@@ -30,11 +32,10 @@ DEPLOY_BUCKET="${TF_OUT_DEPLOY_ARTIFACTS_BUCKET:?missing TF_OUT_DEPLOY_ARTIFACTS
 JWT_SECRET_ARN="${TF_OUT_JWT_SECRET_ARN:?missing TF_OUT_JWT_SECRET_ARN}"
 REGION="${AWS_REGION:-${AWS_DEFAULT_REGION:?missing AWS region}}"
 
-echo "=== [1/4] Building backend artifact ==="
+echo "=== [1/4] Packaging backend source (no node_modules - built on the instance) ==="
 cd "$WORKSPACE/code/backend"
-npm install --omit=dev
 rm -f /tmp/backend.tar.gz
-tar czf /tmp/backend.tar.gz --exclude='./data' --exclude='./tests' --exclude='./.env' .
+tar czf /tmp/backend.tar.gz --exclude='./node_modules' --exclude='./data' --exclude='./tests' --exclude='./.env' .
 
 echo "=== [1/4] Building frontend artifact (API base = http://${PUBLIC_IP}) ==="
 cd "$WORKSPACE/code/frontend"
@@ -73,6 +74,7 @@ echo "=== [3/4] Sending the deployment script via SSM Run Command ==="
 cat > /tmp/remote-deploy.sh <<REMOTE_EOF
 #!/bin/bash
 set -euo pipefail
+export HOME=/root
 DEPLOY_BUCKET="${DEPLOY_BUCKET}"
 JWT_SECRET_ARN="${JWT_SECRET_ARN}"
 REGION="${REGION}"
@@ -85,15 +87,23 @@ fi
 if ! command -v nginx >/dev/null 2>&1; then
   dnf install -y nginx
 fi
+# Build tools for compiling better-sqlite3 against this instance's own glibc.
+dnf install -y gcc-c++ make python3
 
 mkdir -p /opt/app/backend /opt/app/frontend
 aws s3 cp "s3://\${DEPLOY_BUCKET}/releases/backend.tar.gz" /tmp/backend.tar.gz --region "\${REGION}"
 aws s3 cp "s3://\${DEPLOY_BUCKET}/releases/frontend.tar.gz" /tmp/frontend.tar.gz --region "\${REGION}"
 
+systemctl stop leave-mgmt-backend 2>/dev/null || true
 rm -rf /opt/app/backend/* /opt/app/frontend/*
 tar xzf /tmp/backend.tar.gz -C /opt/app/backend
 tar xzf /tmp/frontend.tar.gz -C /opt/app/frontend
 mkdir -p /opt/app/backend/data
+
+echo "--- installing backend dependencies on the instance (compiling native modules) ---"
+cd /opt/app/backend
+npm install --omit=dev --build-from-source
+node -e "require('better-sqlite3'); console.log('better-sqlite3 loads OK')"
 
 JWT_SECRET_VALUE=\$(aws secretsmanager get-secret-value --secret-id "\${JWT_SECRET_ARN}" --region "\${REGION}" --query SecretString --output text)
 
@@ -183,17 +193,18 @@ COMMAND_ID=$(aws ssm send-command \
   --instance-ids "$INSTANCE_ID" \
   --document-name "AWS-RunShellScript" \
   --comment "leave-mgmt deploy" \
+  --timeout-seconds 900 \
   --parameters "commands=$(jq -Rs -c 'split("\n")' /tmp/remote-deploy.sh)" \
   --region "$REGION" \
   --query "Command.CommandId" --output text)
 
 echo "SSM command id: ${COMMAND_ID} - waiting for completion..."
 STATUS="Pending"
-for i in $(seq 1 40); do
+for i in $(seq 1 90); do
   STATUS=$(aws ssm get-command-invocation \
     --command-id "$COMMAND_ID" --instance-id "$INSTANCE_ID" --region "$REGION" \
     --query "Status" --output text 2>/dev/null || echo "Pending")
-  echo "Attempt $i/40: status=${STATUS}"
+  echo "Attempt $i/90: status=${STATUS}"
   case "$STATUS" in
     Success) break ;;
     Failed|Cancelled|TimedOut)
