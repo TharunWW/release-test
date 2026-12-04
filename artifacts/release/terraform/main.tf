@@ -327,6 +327,16 @@ resource "aws_instance" "backend" {
 # Frontend hosting — S3 static website, globally-unique name via random_string
 # ---------------------------------------------------------------------------
 
+# AWS enables account-level S3 Block Public Access by default on new accounts.
+# The bucket-level public access block below cannot override that — without
+# this, the bucket policy grant further down is silently denied at apply time.
+resource "aws_s3_account_public_access_block" "this" {
+  block_public_acls       = false
+  block_public_policy     = false
+  ignore_public_acls      = false
+  restrict_public_buckets = false
+}
+
 resource "random_string" "frontend_bucket_suffix" {
   length  = 6
   special = false
@@ -356,6 +366,7 @@ resource "aws_s3_bucket_public_access_block" "frontend" {
   block_public_policy     = false
   ignore_public_acls      = false
   restrict_public_buckets = false
+  depends_on              = [aws_s3_account_public_access_block.this]
 }
 
 resource "aws_s3_bucket_policy" "frontend" {
@@ -370,5 +381,5 @@ resource "aws_s3_bucket_policy" "frontend" {
       Resource  = "${aws_s3_bucket.frontend.arn}/*"
     }]
   })
-  depends_on = [aws_s3_bucket_public_access_block.frontend]
+  depends_on = [aws_s3_bucket_public_access_block.frontend, aws_s3_account_public_access_block.this]
 }
