@@ -1,0 +1,42 @@
+{
+  "admin_seed_password_secret_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "task-manager/8695a/admin-seed-password"
+  },
+  "app_url": {
+    "sensitive": false,
+    "type": "string",
+    "value": "http://task-manager-fe-8695a-mdw0gf.s3-website-us-east-1.amazonaws.com"
+  },
+  "backend_instance_id": {
+    "sensitive": false,
+    "type": "string",
+    "value": "i-0aaee89dd3f5474eb"
+  },
+  "backend_url": {
+    "sensitive": false,
+    "type": "string",
+    "value": "http://ec2-13-220-57-173.compute-1.amazonaws.com"
+  },
+  "db_password_secret_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "task-manager/8695a/db-password"
+  },
+  "frontend_bucket_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "task-manager-fe-8695a-mdw0gf"
+  },
+  "health_check_url": {
+    "sensitive": false,
+    "type": "string",
+    "value": "http://ec2-13-220-57-173.compute-1.amazonaws.com/health"
+  },
+  "jwt_secret_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "task-manager/8695a/jwt-secret"
+  }
+}
