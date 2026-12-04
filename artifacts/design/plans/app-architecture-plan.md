@@ -25,7 +25,7 @@ B) A single flat **ApiComponent** handling everything in one layer (minimal stru
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### Question 2 — Service layer vs. logic-in-route-handlers
 Should business logic sit in a dedicated service layer (called by thin route handlers), or live directly inside route handlers for this simple app?
@@ -36,7 +36,7 @@ B) Logic directly in route handlers — no separate service layer, simplest for 
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### Question 3 — API error response format
 What should the standard error response shape be across the Backend API?
@@ -47,4 +47,4 @@ B) Plain `{ "message": "..." }` with HTTP status code only, no error code field
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
