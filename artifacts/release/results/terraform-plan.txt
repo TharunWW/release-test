@@ -1,5 +1,127 @@
 
-No changes. Your infrastructure matches the configuration.
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+-/+ destroy and then create replacement
 
-Terraform has compared your real infrastructure against your configuration
-and found no differences, so no changes are needed.
+Terraform will perform the following actions:
+
+  # aws_eip_association.app must be replaced
+-/+ resource "aws_eip_association" "app" {
+      ~ id                   = "eipassoc-0a4d824f33005fa67" -> (known after apply)
+      ~ instance_id          = "i-09740914619054787" -> (known after apply) # forces replacement
+      ~ network_interface_id = "eni-08998f7b4b219a13d" -> (known after apply)
+      ~ private_ip_address   = "10.42.1.88" -> (known after apply)
+      ~ public_ip            = "35.170.206.157" -> (known after apply)
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_instance.app must be replaced
+-/+ resource "aws_instance" "app" {
+      ~ arn                                  = "arn:aws:ec2:us-east-1:869588908060:instance/i-09740914619054787" -> (known after apply)
+      ~ associate_public_ip_address          = true -> (known after apply)
+      ~ availability_zone                    = "us-east-1a" -> (known after apply)
+      ~ cpu_core_count                       = 1 -> (known after apply)
+      ~ cpu_threads_per_core                 = 2 -> (known after apply)
+      ~ disable_api_stop                     = false -> (known after apply)
+      ~ disable_api_termination              = false -> (known after apply)
+      ~ ebs_optimized                        = false -> (known after apply)
+      + enable_primary_ipv6                  = (known after apply)
+      - hibernation                          = false -> null
+      + host_id                              = (known after apply)
+      + host_resource_group_arn              = (known after apply)
+      ~ id                                   = "i-09740914619054787" -> (known after apply)
+      ~ instance_initiated_shutdown_behavior = "stop" -> (known after apply)
+      + instance_lifecycle                   = (known after apply)
+      ~ instance_state                       = "running" -> (known after apply)
+      ~ ipv6_address_count                   = 0 -> (known after apply)
+      ~ ipv6_addresses                       = [] -> (known after apply)
+      + key_name                             = (known after apply)
+      ~ monitoring                           = false -> (known after apply)
+      + outpost_arn                          = (known after apply)
+      + password_data                        = (known after apply)
+      + placement_group                      = (known after apply)
+      ~ placement_partition_number           = 0 -> (known after apply)
+      ~ primary_network_interface_id         = "eni-08998f7b4b219a13d" -> (known after apply)
+      ~ private_dns                          = "ip-10-42-1-88.ec2.internal" -> (known after apply)
+      ~ private_ip                           = "10.42.1.88" -> (known after apply)
+      ~ public_dns                           = "ec2-35-170-206-157.compute-1.amazonaws.com" -> (known after apply)
+      ~ public_ip                            = "35.170.206.157" -> (known after apply)
+      ~ secondary_private_ips                = [] -> (known after apply)
+      ~ security_groups                      = [] -> (known after apply)
+      + spot_instance_request_id             = (known after apply)
+        tags                                 = {
+            "Name"    = "leave-mgmt-9fb09-app"
+            "Project" = "leave-management-system"
+        }
+      ~ tenancy                              = "default" -> (known after apply)
+      ~ user_data                            = "1697463cdf732b9c6528758e14b029528f39f95b" -> "3b04d5b5f05d06220116451e6cd30c87cfb702c9" # forces replacement
+      + user_data_base64                     = (known after apply)
+      ~ user_data_replace_on_change          = false -> true
+        # (8 unchanged attributes hidden)
+
+      ~ capacity_reservation_specification (known after apply)
+      - capacity_reservation_specification {
+          - capacity_reservation_preference = "open" -> null
+        }
+
+      ~ cpu_options (known after apply)
+      - cpu_options {
+          - core_count       = 1 -> null
+          - threads_per_core = 2 -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - credit_specification {
+          - cpu_credits = "unlimited" -> null
+        }
+
+      ~ ebs_block_device (known after apply)
+
+      ~ enclave_options (known after apply)
+      - enclave_options {
+          - enabled = false -> null
+        }
+
+      ~ ephemeral_block_device (known after apply)
+
+      ~ instance_market_options (known after apply)
+
+      ~ maintenance_options (known after apply)
+      - maintenance_options {
+          - auto_recovery = "default" -> null
+        }
+
+      ~ metadata_options {
+          ~ instance_metadata_tags      = "disabled" -> (known after apply)
+            # (4 unchanged attributes hidden)
+        }
+
+      ~ network_interface (known after apply)
+
+      ~ private_dns_name_options (known after apply)
+      - private_dns_name_options {
+          - enable_resource_name_dns_a_record    = false -> null
+          - enable_resource_name_dns_aaaa_record = false -> null
+          - hostname_type                        = "ip-name" -> null
+        }
+
+      ~ root_block_device (known after apply)
+      - root_block_device {
+          - delete_on_termination = true -> null
+          - device_name           = "/dev/xvda" -> null
+          - encrypted             = false -> null
+          - iops                  = 3000 -> null
+          - tags                  = {} -> null
+          - tags_all              = {} -> null
+          - throughput            = 125 -> null
+          - volume_id             = "vol-0cd3c70315f19c890" -> null
+          - volume_size           = 2 -> null
+          - volume_type           = "gp3" -> null
+            # (1 unchanged attribute hidden)
+        }
+    }
+
+Plan: 2 to add, 0 to change, 2 to destroy.
+
+Changes to Outputs:
+  ~ instance_id               = "i-09740914619054787" -> (known after apply)
