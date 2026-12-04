@@ -88,9 +88,13 @@ resource "aws_route_table_association" "public_b" {
 # ---------------------------------------------------------------------------
 # Security groups
 # ---------------------------------------------------------------------------
+# NOTE: AWS reserves the "sg-" prefix for its own auto-generated security group
+# IDs — a security group's *name* is not allowed to begin with "sg-" (causes
+# "invalid value for name (cannot begin with sg-)" at apply time). Named
+# "backend-sg-*" / "db-sg-*" instead (suffix, not prefix).
 
 resource "aws_security_group" "backend" {
-  name        = "sg-backend-${var.name_suffix}"
+  name        = "backend-sg-${var.name_suffix}"
   description = "Allows inbound HTTP from anywhere to the backend"
   vpc_id      = aws_vpc.main.id
 
@@ -109,11 +113,11 @@ resource "aws_security_group" "backend" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
-  tags = merge(local.common_tags, { Name = "sg-backend-${var.name_suffix}" })
+  tags = merge(local.common_tags, { Name = "backend-sg-${var.name_suffix}" })
 }
 
 resource "aws_security_group" "db" {
-  name        = "sg-db-${var.name_suffix}"
+  name        = "db-sg-${var.name_suffix}"
   description = "Allows inbound Postgres only from the backend security group"
   vpc_id      = aws_vpc.main.id
 
@@ -132,7 +136,7 @@ resource "aws_security_group" "db" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
-  tags = merge(local.common_tags, { Name = "sg-db-${var.name_suffix}" })
+  tags = merge(local.common_tags, { Name = "db-sg-${var.name_suffix}" })
 }
 
 # ---------------------------------------------------------------------------
