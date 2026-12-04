@@ -9,14 +9,14 @@ Based on the approved `specs.md` and `execution-plan.md`, this system naturally 
 No User Stories stage ran (skipped per approved execution plan), so the story map below will map **functional requirements (FRs)** from `specs.md` to units instead of stories.
 
 ## Planned Steps
-- [ ] Confirm unit boundaries and responsibilities (Question 1)
-- [ ] Confirm inter-unit communication / dependency approach (Question 2)
-- [ ] Confirm code organization / repo layout (Question 3)
-- [ ] Generate `artifacts/inception/units/unit-of-work.md` with unit definitions and responsibilities
-- [ ] Generate `artifacts/inception/units/unit-of-work-dependency.md` with dependency matrix
-- [ ] Generate `artifacts/inception/units/unit-of-work-story-map.md` mapping FRs to units
-- [ ] Validate unit boundaries and dependencies
-- [ ] Ensure all functional requirements are assigned to a unit
+- [x] Confirm unit boundaries and responsibilities (Question 1)
+- [x] Confirm inter-unit communication / dependency approach (Question 2)
+- [x] Confirm code organization / repo layout (Question 3)
+- [x] Generate `artifacts/inception/units/unit-of-work.md` with unit definitions and responsibilities
+- [x] Generate `artifacts/inception/units/unit-of-work-dependency.md` with dependency matrix
+- [x] Generate `artifacts/inception/units/unit-of-work-story-map.md` mapping FRs to units
+- [x] Validate unit boundaries and dependencies
+- [x] Ensure all functional requirements are assigned to a unit
 
 ## Questions
 
