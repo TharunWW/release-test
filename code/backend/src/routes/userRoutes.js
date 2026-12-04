@@ -1,12 +1,14 @@
 const express = require('express');
-const { verifyToken, requireRole } = require('../middleware/auth');
+const { verifyTokenWith, requireRole } = require('../middleware/auth');
 
 /**
  * All routes here require Admin role (BR-R1) — enforced once via router.use below.
+ * jwtSecret is the app-instance's own configured secret (see app.js), so each app
+ * (including per-test apps built with a different secret) verifies correctly.
  */
-function createUserRoutes(userManagementService) {
+function createUserRoutes(userManagementService, jwtSecret) {
   const router = express.Router();
-  router.use(verifyToken, requireRole(['Admin']));
+  router.use(verifyTokenWith(jwtSecret), requireRole(['Admin']));
 
   router.get('/', (req, res, next) => {
     try {

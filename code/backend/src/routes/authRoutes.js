@@ -1,7 +1,11 @@
 const express = require('express');
-const { verifyToken } = require('../middleware/auth');
+const { verifyTokenWith } = require('../middleware/auth');
 
-function createAuthRoutes(authService) {
+/**
+ * jwtSecret is the app-instance's own configured secret (see app.js), so each app
+ * (including per-test apps built with a different secret) verifies correctly.
+ */
+function createAuthRoutes(authService, jwtSecret) {
   const router = express.Router();
 
   router.post('/register', (req, res, next) => {
@@ -24,7 +28,7 @@ function createAuthRoutes(authService) {
     }
   });
 
-  router.get('/me', verifyToken, (req, res, next) => {
+  router.get('/me', verifyTokenWith(jwtSecret), (req, res, next) => {
     try {
       const user = authService.getCurrentUser(req.user.userId);
       res.status(200).json(user);

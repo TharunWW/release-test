@@ -1,9 +1,13 @@
 const express = require('express');
-const { verifyToken, requireRole } = require('../middleware/auth');
+const { verifyTokenWith, requireRole } = require('../middleware/auth');
 
-function createLeaveRequestRoutes(leaveRequestService) {
+/**
+ * jwtSecret is the app-instance's own configured secret (see app.js), so each app
+ * (including per-test apps built with a different secret) verifies correctly.
+ */
+function createLeaveRequestRoutes(leaveRequestService, jwtSecret) {
   const router = express.Router();
-  router.use(verifyToken);
+  router.use(verifyTokenWith(jwtSecret));
 
   // Any authenticated role may submit their own request (BR-R2: employeeId always
   // comes from the verified JWT, never from the request body).

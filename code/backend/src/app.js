@@ -16,6 +16,12 @@ const { errorHandler } = require('./middleware/errorHandler');
  * Accepting `db` (and optional overrides) rather than reaching for globals/env
  * directly is what lets tests spin up an isolated app per test with an in-memory
  * database (see tests/routes/*.test.js) without touching the real dev database.
+ *
+ * jwtSecret is threaded through to every route factory (not just the token-issuing
+ * AuthService) so that verifying a Bearer token always checks against THIS app
+ * instance's configured secret, never process.env.JWT_SECRET directly — otherwise a
+ * test app built with a different secret than the environment would reject every
+ * valid token as 401 Invalid token.
  */
 function createApp(db, options = {}) {
   const jwtSecret = options.jwtSecret || process.env.JWT_SECRET;
@@ -39,9 +45,9 @@ function createApp(db, options = {}) {
 
   app.get('/health', (req, res) => res.status(200).json({ status: 'ok' }));
 
-  app.use('/api/auth', createAuthRoutes(authService));
-  app.use('/api/users', createUserRoutes(userManagementService));
-  app.use('/api/leave-requests', createLeaveRequestRoutes(leaveRequestService));
+  app.use('/api/auth', createAuthRoutes(authService, jwtSecret));
+  app.use('/api/users', createUserRoutes(userManagementService, jwtSecret));
+  app.use('/api/leave-requests', createLeaveRequestRoutes(leaveRequestService, jwtSecret));
 
   app.use((req, res) => {
     res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found' } });
