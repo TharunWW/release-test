@@ -26,13 +26,6 @@
   "eslintConfig": {
     "extends": ["react-app"]
   },
-  "jest": {
-    "testMatch": [
-      "<rootDir>/src/**/__tests__/**/*.{js,jsx}",
-      "<rootDir>/src/**/*.{spec,test}.{js,jsx}",
-      "<rootDir>/tests/**/*.{spec,test}.{js,jsx}"
-    ]
-  },
   "browserslist": {
     "production": [">0.2%", "not dead", "not op_mini all"],
     "development": ["last 1 chrome version", "last 1 firefox version", "last 1 safari version"]
