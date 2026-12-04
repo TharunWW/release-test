@@ -39,7 +39,7 @@ B) Two User personas with different usage patterns, plus one Admin persona
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### Question 2
 The spec notes that deleting a user "also removes (or reassigns/cascades)" their tasks, deferring the exact mechanism to Design. For the story's acceptance criteria, what should the expected behavior be?
@@ -50,7 +50,7 @@ B) Deleting a user is blocked/prevented if they still own any tasks (admin must 
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### Question 3
 What level of detail should acceptance criteria use?
@@ -61,7 +61,7 @@ B) Formal Given/When/Then (Gherkin-style) criteria for every story
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### Question 4
 Should the Admin's own personal task management (create/edit/delete/view their own tasks, same as a User) be written as its own separate stories, or folded into the existing User stories with a note that Admin inherits them?
@@ -72,4 +72,4 @@ B) Write separate, duplicate Admin task-management stories for completeness
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
