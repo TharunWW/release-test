@@ -19,19 +19,27 @@ provider "aws" {
 }
 
 # ---------------------------------------------------------------------------
-# Networking — a dedicated small VPC, no default-VPC lookup, no NAT gateway
+# Networking — a dedicated small VPC, no default-NAT gateway
 # ---------------------------------------------------------------------------
 
-data "aws_ec2_instance_type_offerings" "backend" {
-  filter {
-    name   = "instance-type"
-    values = ["t3.micro"]
-  }
-  location_type = "availability-zone"
-}
-
 locals {
-  azs = slice(data.aws_ec2_instance_type_offerings.backend.locations, 0, 2)
+  # Pinned to the exact two AZs this project's subnets were originally created
+  # in (us-east-1a / us-east-1b) — t3.micro is already proven available in
+  # both, since the backend instance and database already run there.
+  #
+  # A previous revision computed these from
+  # data.aws_ec2_instance_type_offerings.backend.locations[0]/[1]. That data
+  # source does NOT guarantee stable ordering across calls — on one apply it
+  # returned [...,"us-east-1a","us-east-1b",...] and on a later apply a
+  # different order (starting "us-east-1c"/"us-east-1d"), which silently
+  # changed which AZ each public subnet belonged to and forced Terraform to
+  # replace both subnets. That replacement then failed outright, because the
+  # RDS instance still had an ENI attached in the subnet being destroyed, and
+  # the pipeline's IAM role is not allowed to detach an RDS-owned ENI
+  # directly — which left the backend EC2 instance destroyed with the apply
+  # erroring out before it could be recreated. Pinning the literal AZ names
+  # removes that nondeterminism entirely; they never change between applies.
+  azs = ["${var.region}a", "${var.region}b"]
   common_tags = {
     managed_by    = "aidlc"
     aidlc_project = var.name_suffix
