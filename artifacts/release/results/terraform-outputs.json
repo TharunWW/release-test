@@ -12,17 +12,22 @@
   "backend_instance_id": {
     "sensitive": false,
     "type": "string",
-    "value": "i-0aaee89dd3f5474eb"
+    "value": "i-05fb8dcc3478d6df8"
   },
   "backend_url": {
     "sensitive": false,
     "type": "string",
-    "value": "http://ec2-13-220-57-173.compute-1.amazonaws.com"
+    "value": "http://ec2-50-17-33-141.compute-1.amazonaws.com"
   },
   "db_password_secret_name": {
     "sensitive": false,
     "type": "string",
     "value": "task-manager/8695a/db-password"
+  },
+  "deploy_bucket": {
+    "sensitive": false,
+    "type": "string",
+    "value": "task-manager-deploy-8695a-mdw0gf"
   },
   "frontend_bucket_name": {
     "sensitive": false,
@@ -32,7 +37,7 @@
   "health_check_url": {
     "sensitive": false,
     "type": "string",
-    "value": "http://ec2-13-220-57-173.compute-1.amazonaws.com/health"
+    "value": "http://ec2-50-17-33-141.compute-1.amazonaws.com/health"
   },
   "jwt_secret_name": {
     "sensitive": false,
