@@ -1,0 +1,153 @@
+name: aidlc-verify
+
+on:
+  push:
+    branches: ['aidlc/web_app_-_12-4']
+    paths: ['artifacts/verify/.aidlc-run-verify']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install backend dependencies
+        working-directory: code/backend
+        run: npm install
+
+      - name: Run backend unit tests with coverage
+        working-directory: code/backend
+        env:
+          JEST_JUNIT_OUTPUT_DIR: ${{ github.workspace }}/artifacts/verify
+          JEST_JUNIT_OUTPUT_NAME: test-results-backend.xml
+        run: |
+          mkdir -p ${{ github.workspace }}/artifacts/verify/coverage/backend
+          npm test -- --coverage \
+            --coverageDirectory=${{ github.workspace }}/artifacts/verify/coverage/backend \
+            --coverageReporters=json --coverageReporters=json-summary --coverageReporters=text \
+            --reporters=default --reporters=jest-junit
+
+      - name: Install frontend dependencies
+        working-directory: code/frontend
+        run: npm install
+
+      - name: Run frontend unit tests with coverage
+        working-directory: code/frontend
+        run: |
+          mkdir -p ${{ github.workspace }}/artifacts/verify/coverage/frontend
+          npx vitest run --coverage \
+            --coverage.reportsDirectory=${{ github.workspace }}/artifacts/verify/coverage/frontend \
+            --reporter=default --reporter=junit --outputFile=${{ github.workspace }}/artifacts/verify/test-results-frontend.xml
+
+      - name: Build frontend (compile check)
+        working-directory: code/frontend
+        run: npm run build
+
+      - name: Start backend API (real process)
+        working-directory: code/backend
+        run: |
+          cp .env.example .env
+          nohup npm start > ${{ github.workspace }}/backend.log 2>&1 &
+          sleep 3
+          cat ${{ github.workspace }}/backend.log || true
+
+      - name: Integration scenarios — auth gate, roles, leave lifecycle, deactivation
+        run: |
+          set -e
+          BASE=http://localhost:5000
+
+          echo "--- Auth gate check (server booted AND middleware wired) ---"
+          code=$(curl -s -o /tmp/me.json -w "%{http_code}" "$BASE/api/auth/me")
+          echo "GET /api/auth/me -> $code"; cat /tmp/me.json; echo
+          test "$code" = "401"
+
+          echo "--- Scenario 1: first-user-becomes-Admin bootstrap (FR-2, FR-3) ---"
+          reg1=$(curl -s -X POST "$BASE/api/auth/register" -H "Content-Type: application/json" \
+            -d '{"name":"Admin One","email":"admin1@example.com","password":"Password123"}')
+          echo "$reg1"
+          role1=$(echo "$reg1" | jq -r '.user.role')
+          token1=$(echo "$reg1" | jq -r '.token')
+          test "$role1" = "Admin"
+
+          reg2=$(curl -s -X POST "$BASE/api/auth/register" -H "Content-Type: application/json" \
+            -d '{"name":"Employee One","email":"emp1@example.com","password":"Password123"}')
+          echo "$reg2"
+          role2=$(echo "$reg2" | jq -r '.user.role')
+          token2=$(echo "$reg2" | jq -r '.token')
+          userid2=$(echo "$reg2" | jq -r '.user.id')
+          test "$role2" = "Employee"
+
+          echo "--- Scenario 2: admin creates manager; employee forbidden (FR-7, FR-8) ---"
+          mgr=$(curl -s -X POST "$BASE/api/users" -H "Content-Type: application/json" \
+            -H "Authorization: Bearer $token1" \
+            -d '{"name":"Manager One","email":"mgr1@example.com","password":"Password123","role":"Manager"}')
+          echo "$mgr"
+          mgr_role=$(echo "$mgr" | jq -r '.role')
+          test "$mgr_role" = "Manager"
+
+          forbidden_code=$(curl -s -o /tmp/forbidden.json -w "%{http_code}" -X POST "$BASE/api/users" \
+            -H "Content-Type: application/json" -H "Authorization: Bearer $token2" \
+            -d '{"name":"X","email":"x@example.com","password":"Password123","role":"Employee"}')
+          echo "POST /api/users as Employee -> $forbidden_code"; cat /tmp/forbidden.json; echo
+          test "$forbidden_code" = "403"
+
+          mgr_login=$(curl -s -X POST "$BASE/api/auth/login" -H "Content-Type: application/json" \
+            -d '{"email":"mgr1@example.com","password":"Password123"}')
+          mgr_token=$(echo "$mgr_login" | jq -r '.token')
+
+          echo "--- Scenario 3: employee submits leave request; manager approves (FR-11, FR-13, FR-14) ---"
+          start=$(date -u -d "+3 days" +%F)
+          end=$(date -u -d "+5 days" +%F)
+          lr=$(curl -s -X POST "$BASE/api/leave-requests" -H "Content-Type: application/json" \
+            -H "Authorization: Bearer $token2" \
+            -d "{\"startDate\":\"$start\",\"endDate\":\"$end\",\"reason\":\"Family trip\"}")
+          echo "$lr"
+          lr_id=$(echo "$lr" | jq -r '.id')
+          lr_status=$(echo "$lr" | jq -r '.status')
+          test "$lr_status" = "Pending"
+
+          approve=$(curl -s -X PATCH "$BASE/api/leave-requests/$lr_id/approve" \
+            -H "Content-Type: application/json" -H "Authorization: Bearer $mgr_token" \
+            -d '{"managerComment":"Approved, enjoy!"}')
+          echo "$approve"
+          approve_status=$(echo "$approve" | jq -r '.status')
+          test "$approve_status" = "Approved"
+
+          conflict_code=$(curl -s -o /tmp/conflict.json -w "%{http_code}" -X PATCH "$BASE/api/leave-requests/$lr_id/approve" \
+            -H "Content-Type: application/json" -H "Authorization: Bearer $mgr_token" -d '{}')
+          echo "Re-approve already-decided request -> $conflict_code"; cat /tmp/conflict.json; echo
+          test "$conflict_code" = "409"
+
+          echo "--- Scenario 4: deactivate employee; history preserved (FR-9) ---"
+          deact=$(curl -s -X PATCH "$BASE/api/users/$userid2/deactivate" -H "Authorization: Bearer $token1")
+          echo "$deact"
+          is_active=$(echo "$deact" | jq -r '.is_active')
+          test "$is_active" = "false"
+
+          all_requests=$(curl -s "$BASE/api/leave-requests" -H "Authorization: Bearer $mgr_token")
+          echo "$all_requests"
+          echo "$all_requests" | jq -e ".[] | select(.id==\"$lr_id\")" > /dev/null
+
+          echo "All integration scenarios passed."
+
+      - name: Dump backend log on failure
+        if: ${{ failure() }}
+        run: cat ${{ github.workspace }}/backend.log || true
+
+      - name: Commit verify artifacts back to branch
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          git config user.email "aidlc-ci@pipeline"
+          git config user.name "AIDLC CI"
+          git add artifacts/verify/
+          git commit -m "ci: publish verify artifacts [skip ci]" || echo "Nothing to commit"
+          git push origin "HEAD:${{ github.ref_name }}"
