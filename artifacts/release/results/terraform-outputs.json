@@ -22,7 +22,7 @@
   "instance_id": {
     "sensitive": false,
     "type": "string",
-    "value": "i-0d518c1014ecb6ee0"
+    "value": "i-008f29b3a28cdf0eb"
   },
   "jwt_secret_arn": {
     "sensitive": false,
