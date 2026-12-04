@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="jest tests" tests="61" failures="14" errors="0" time="4.072">
+  <testsuite name="Leave request routes" errors="0" failures="8" skipped="0" timestamp="2026-12-04T17:20:11" time="1.735" tests="8">
+    <testcase classname="Leave request routes Employee can submit a leave request (FR-10)" name="Leave request routes Employee can submit a leave request (FR-10)" time="0.171">
+      <failure>Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: 201
+Received: 401
+    at Object.toBe (/home/runner/work/release-test/release-test/code/backend/tests/routes/leaveRequestRoutes.test.js:41:24)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)</failure>
+    </testcase>
+    <testcase classname="Leave request routes rejects a past-dated leave request (BR-L2)" name="Leave request routes rejects a past-dated leave request (BR-L2)" time="0.139">
+      <failure>Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: 400
+Received: 401
+    at Object.toBe (/home/runner/work/release-test/release-test/code/backend/tests/routes/leaveRequestRoutes.test.js:50:24)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)</failure>
+    </testcase>
+    <testcase classname="Leave request routes Employee sees only their own requests (FR-12, BR-R2)" name="Leave request routes Employee sees only their own requests (FR-12, BR-R2)" time="0.14">
+      <failure>Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: 200
+Received: 401
+    at Object.toBe (/home/runner/work/release-test/release-test/code/backend/tests/routes/leaveRequestRoutes.test.js:59:24)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)</failure>
+    </testcase>
+    <testcase classname="Leave request routes Manager sees all requests (FR-14)" name="Leave request routes Manager sees all requests (FR-14)" time="0.139">
+      <failure>Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: 200
+Received: 401
+    at Object.toBe (/home/runner/work/release-test/release-test/code/backend/tests/routes/leaveRequestRoutes.test.js:69:24)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)</failure>
+    </testcase>
+    <testcase classname="Leave request routes Employee cannot approve a request (role gating)" name="Leave request routes Employee cannot approve a request (role gating)" time="0.141">
+      <failure>Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: 403
+Received: 401
+    at Object.toBe (/home/runner/work/release-test/release-test/code/backend/tests/routes/leaveRequestRoutes.test.js:82:24)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)</failure>
+    </testcase>
+    <testcase classname="Leave request routes Manager can approve a Pending request with a comment (FR-15, FR-16)" name="Leave request routes Manager can approve a Pending request with a comment (FR-15, FR-16)" time="0.138">
+      <failure>Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: 200
+Received: 401
+    at Object.toBe (/home/runner/work/release-test/release-test/code/backend/tests/routes/leaveRequestRoutes.test.js:94:24)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)</failure>
+    </testcase>
+    <testcase classname="Leave request routes Manager can reject a Pending request" name="Leave request routes Manager can reject a Pending request" time="0.136">
+      <failure>Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: 200
+Received: 401
+    at Object.toBe (/home/runner/work/release-test/release-test/code/backend/tests/routes/leaveRequestRoutes.test.js:108:24)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)</failure>
+    </testcase>
+    <testcase classname="Leave request routes cannot re-decide an already-decided request (FR-17, BR-L5)" name="Leave request routes cannot re-decide an already-decided request (FR-17, BR-L5)" time="0.138">
+      <failure>Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: 409
+Received: 401
+    at Object.toBe (/home/runner/work/release-test/release-test/code/backend/tests/routes/leaveRequestRoutes.test.js:125:24)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)</failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="leaveRequestService" errors="0" failures="0" skipped="0" timestamp="2026-12-04T17:20:13" time="0.038" tests="9">
+    <testcase classname="leaveRequestService createLeaveRequest succeeds with valid future dates" name="leaveRequestService createLeaveRequest succeeds with valid future dates" time="0.002">
+    </testcase>
+    <testcase classname="leaveRequestService rejects startDate in the past (BR-L2)" name="leaveRequestService rejects startDate in the past (BR-L2)" time="0.005">
+    </testcase>
+    <testcase classname="leaveRequestService rejects endDate before startDate (BR-L1)" name="leaveRequestService rejects endDate before startDate (BR-L1)" time="0.001">
+    </testcase>
+    <testcase classname="leaveRequestService rejects a missing reason (BR-L4)" name="leaveRequestService rejects a missing reason (BR-L4)" time="0.001">
+    </testcase>
+    <testcase classname="leaveRequestService allows overlapping requests for the same employee (BR-L3)" name="leaveRequestService allows overlapping requests for the same employee (BR-L3)" time="0.001">
+    </testcase>
+    <testcase classname="leaveRequestService approveLeaveRequest transitions Pending to Approved with a comment (FR-15, FR-16)" name="leaveRequestService approveLeaveRequest transitions Pending to Approved with a comment (FR-15, FR-16)" time="0.001">
+    </testcase>
+    <testcase classname="leaveRequestService rejectLeaveRequest transitions Pending to Rejected" name="leaveRequestService rejectLeaveRequest transitions Pending to Rejected" time="0">
+    </testcase>
+    <testcase classname="leaveRequestService cannot decide a request that is already decided (FR-17, BR-L5)" name="leaveRequestService cannot decide a request that is already decided (FR-17, BR-L5)" time="0.001">
+    </testcase>
+    <testcase classname="leaveRequestService listAllLeaveRequests returns requests across employees (FR-14)" name="leaveRequestService listAllLeaveRequests returns requests across employees (FR-14)" time="0.001">
+    </testcase>
+  </testsuite>
+  <testsuite name="User management routes" errors="0" failures="5" skipped="0" timestamp="2026-12-04T17:20:13" time="0.631" tests="6">
+    <testcase classname="User management routes Admin can list users (FR-5)" name="User management routes Admin can list users (FR-5)" time="0.083">
+      <failure>Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: 200
+Received: 401
+    at Object.toBe (/home/runner/work/release-test/release-test/code/backend/tests/routes/userRoutes.test.js:22:24)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)</failure>
+    </testcase>
+    <testcase classname="User management routes Non-admin cannot list users (FR-4 role gating)" name="User management routes Non-admin cannot list users (FR-4 role gating)" time="0.199">
+      <failure>Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: 403
+Received: 401
+    at Object.toBe (/home/runner/work/release-test/release-test/code/backend/tests/routes/userRoutes.test.js:30:24)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)</failure>
+    </testcase>
+    <testcase classname="User management routes Admin can create a user with an explicit role (FR-6)" name="User management routes Admin can create a user with an explicit role (FR-6)" time="0.068">
+      <failure>Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: 201
+Received: 401
+    at Object.toBe (/home/runner/work/release-test/release-test/code/backend/tests/routes/userRoutes.test.js:38:24)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)</failure>
+    </testcase>
+    <testcase classname="User management routes Admin can edit a user&apos;s role (FR-7)" name="User management routes Admin can edit a user&apos;s role (FR-7)" time="0.069">
+      <failure>Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: 200
+Received: 401
+    at Object.toBe (/home/runner/work/release-test/release-test/code/backend/tests/routes/userRoutes.test.js:51:24)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)</failure>
+    </testcase>
+    <testcase classname="User management routes Admin can deactivate a user (FR-8)" name="User management routes Admin can deactivate a user (FR-8)" time="0.07">
+      <failure>Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: 200
+Received: 401
+    at Object.toBe (/home/runner/work/release-test/release-test/code/backend/tests/routes/userRoutes.test.js:63:24)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)</failure>
+    </testcase>
+    <testcase classname="User management routes Deactivated user cannot log in (FR-9)" name="User management routes Deactivated user cannot log in (FR-9)" time="0.07">
+    </testcase>
+  </testsuite>
+  <testsuite name="authService" errors="0" failures="0" skipped="0" timestamp="2026-12-04T17:20:14" time="0.625" tests="7">
+    <testcase classname="authService first registered user becomes Admin (BR-U1)" name="authService first registered user becomes Admin (BR-U1)" time="0.072">
+    </testcase>
+    <testcase classname="authService second registered user becomes Employee" name="authService second registered user becomes Employee" time="0.13">
+    </testcase>
+    <testcase classname="authService rejects password under 8 characters (BR-U2)" name="authService rejects password under 8 characters (BR-U2)" time="0.006">
+    </testcase>
+    <testcase classname="authService rejects duplicate email, case-insensitively (BR-U3)" name="authService rejects duplicate email, case-insensitively (BR-U3)" time="0.065">
+    </testcase>
+    <testcase classname="authService login succeeds with correct credentials" name="authService login succeeds with correct credentials" time="0.131">
+    </testcase>
+    <testcase classname="authService login fails with wrong password (generic message)" name="authService login fails with wrong password (generic message)" time="0.129">
+    </testcase>
+    <testcase classname="authService login fails for a deactivated user, same generic message (BR-R3)" name="authService login fails for a deactivated user, same generic message (BR-R3)" time="0.065">
+    </testcase>
+  </testsuite>
+  <testsuite name="Auth routes" errors="0" failures="1" skipped="0" timestamp="2026-12-04T17:20:14" time="0.602" tests="7">
+    <testcase classname="Auth routes first registered user becomes Admin (FR-2)" name="Auth routes first registered user becomes Admin (FR-2)" time="0.078">
+    </testcase>
+    <testcase classname="Auth routes second registered user becomes Employee (FR-3)" name="Auth routes second registered user becomes Employee (FR-3)" time="0.133">
+    </testcase>
+    <testcase classname="Auth routes registration rejects a short password" name="Auth routes registration rejects a short password" time="0.002">
+    </testcase>
+    <testcase classname="Auth routes login returns a token for valid credentials" name="Auth routes login returns a token for valid credentials" time="0.132">
+    </testcase>
+    <testcase classname="Auth routes login rejects the wrong password" name="Auth routes login rejects the wrong password" time="0.131">
+    </testcase>
+    <testcase classname="Auth routes GET /api/auth/me returns the authenticated user" name="Auth routes GET /api/auth/me returns the authenticated user" time="0.068">
+      <failure>Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: 200
+Received: 401
+    at Object.toBe (/home/runner/work/release-test/release-test/code/backend/tests/routes/authRoutes.test.js:58:24)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)</failure>
+    </testcase>
+    <testcase classname="Auth routes GET /api/auth/me without a token is rejected (FR-4)" name="Auth routes GET /api/auth/me without a token is rejected (FR-4)" time="0.002">
+    </testcase>
+  </testsuite>
+  <testsuite name="userRepository" errors="0" failures="0" skipped="0" timestamp="2026-12-04T17:20:15" time="0.031" tests="7">
+    <testcase classname="userRepository insert creates a user with defaults and returns the row" name="userRepository insert creates a user with defaults and returns the row" time="0.002">
+    </testcase>
+    <testcase classname="userRepository findByEmail is case-insensitive (BR-U3)" name="userRepository findByEmail is case-insensitive (BR-U3)" time="0">
+    </testcase>
+    <testcase classname="userRepository countAll reflects number of inserted users" name="userRepository countAll reflects number of inserted users" time="0.001">
+    </testcase>
+    <testcase classname="userRepository findAll returns all users" name="userRepository findAll returns all users" time="0.001">
+    </testcase>
+    <testcase classname="userRepository update changes fields and bumps updated_at" name="userRepository update changes fields and bumps updated_at" time="0.002">
+    </testcase>
+    <testcase classname="userRepository deactivation sets is_active to 0 without deleting the row (BR-U5)" name="userRepository deactivation sets is_active to 0 without deleting the row (BR-U5)" time="0.001">
+    </testcase>
+    <testcase classname="userRepository findById returns null for a missing user" name="userRepository findById returns null for a missing user" time="0.001">
+    </testcase>
+  </testsuite>
+  <testsuite name="leaveRequestRepository" errors="0" failures="0" skipped="0" timestamp="2026-12-04T17:20:15" time="0.027" tests="5">
+    <testcase classname="leaveRequestRepository insert creates a Pending request by default" name="leaveRequestRepository insert creates a Pending request by default" time="0.002">
+    </testcase>
+    <testcase classname="leaveRequestRepository findByEmployeeId returns only that employee&apos;s requests, newest first" name="leaveRequestRepository findByEmployeeId returns only that employee&apos;s requests, newest first" time="0.003">
+    </testcase>
+    <testcase classname="leaveRequestRepository findAll returns requests across all employees (FR-14, includes deactivated employees per BR-U5)" name="leaveRequestRepository findAll returns requests across all employees (FR-14, includes deactivated employees per BR-U5)" time="0.001">
+    </testcase>
+    <testcase classname="leaveRequestRepository update transitions status and sets manager_comment" name="leaveRequestRepository update transitions status and sets manager_comment" time="0">
+    </testcase>
+    <testcase classname="leaveRequestRepository findById returns null for a missing request" name="leaveRequestRepository findById returns null for a missing request" time="0.001">
+    </testcase>
+  </testsuite>
+  <testsuite name="verifyToken middleware" errors="0" failures="0" skipped="0" timestamp="2026-12-04T17:20:15" time="0.027" tests="6">
+    <testcase classname="verifyToken middleware rejects a missing Authorization header" name="verifyToken middleware rejects a missing Authorization header" time="0.001">
+    </testcase>
+    <testcase classname="verifyToken middleware rejects a malformed token" name="verifyToken middleware rejects a malformed token" time="0.001">
+    </testcase>
+    <testcase classname="verifyToken middleware accepts a valid token and attaches user context" name="verifyToken middleware accepts a valid token and attaches user context" time="0.001">
+    </testcase>
+    <testcase classname="verifyToken middleware rejects an expired token with a specific message (BR-T1)" name="verifyToken middleware rejects an expired token with a specific message (BR-T1)" time="0.001">
+    </testcase>
+    <testcase classname="requireRole middleware allows a permitted role through" name="requireRole middleware allows a permitted role through" time="0.001">
+    </testcase>
+    <testcase classname="requireRole middleware blocks a non-permitted role (BR-R1)" name="requireRole middleware blocks a non-permitted role (BR-R1)" time="0">
+    </testcase>
+  </testsuite>
+  <testsuite name="userManagementService" errors="0" failures="0" skipped="0" timestamp="2026-12-04T17:20:15" time="0.29" tests="6">
+    <testcase classname="userManagementService listUsers returns all users without password_hash" name="userManagementService listUsers returns all users without password_hash" time="0.07">
+    </testcase>
+    <testcase classname="userManagementService createUser rejects an invalid role (BR-U4)" name="userManagementService createUser rejects an invalid role (BR-U4)" time="0.006">
+    </testcase>
+    <testcase classname="userManagementService createUser rejects duplicate email (BR-U3)" name="userManagementService createUser rejects duplicate email (BR-U3)" time="0.065">
+    </testcase>
+    <testcase classname="userManagementService updateUser changes role" name="userManagementService updateUser changes role" time="0.064">
+    </testcase>
+    <testcase classname="userManagementService updateUser throws NOT_FOUND for a missing user" name="userManagementService updateUser throws NOT_FOUND for a missing user" time="0.001">
+    </testcase>
+    <testcase classname="userManagementService deactivateUser sets is_active to false and preserves the record (BR-U5)" name="userManagementService deactivateUser sets is_active to false and preserves the record (BR-U5)" time="0.065">
+    </testcase>
+  </testsuite>
+</testsuites>
