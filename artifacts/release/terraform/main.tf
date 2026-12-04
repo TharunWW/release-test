@@ -238,13 +238,27 @@ resource "aws_instance" "app" {
   vpc_security_group_ids = [aws_security_group.app.id]
   iam_instance_profile   = aws_iam_instance_profile.app_instance.name
 
+  # Changing user_data replaces the instance so it boots fresh with the
+  # instance profile already in place and the SSM agent explicitly started.
+  user_data_replace_on_change = true
+
+  metadata_options {
+    http_endpoint               = "enabled"
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 2
+  }
+
   user_data = <<-EOF
     #!/bin/bash
+    # Start the SSM agent first so deployment can reach the instance.
+    systemctl enable amazon-ssm-agent || true
+    systemctl restart amazon-ssm-agent || true
     set -e
     dnf install -y nginx
     systemctl enable nginx
     curl -fsSL https://rpm.nodesource.com/setup_20.x | bash -
     dnf install -y nodejs
+    systemctl restart amazon-ssm-agent || true
   EOF
 
   tags = {
@@ -252,7 +266,11 @@ resource "aws_instance" "app" {
     Project = "leave-management-system"
   }
 
-  depends_on = [aws_route_table_association.app_public]
+  depends_on = [
+    aws_route_table_association.app_public,
+    aws_iam_role_policy_attachment.ssm_core,
+    aws_iam_role_policy.app_instance_inline,
+  ]
 }
 
 resource "aws_eip" "app" {
