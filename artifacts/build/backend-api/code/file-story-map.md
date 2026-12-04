@@ -1,6 +1,6 @@
 # File to User Story Map — Backend API Unit
 
-(Mirrors the map in `artifacts/build/plans/backend-api-code-generation-plan.md`.)
+(Mirrors the map in `artifacts/build/plans/backend-api-code-generation-plan.md`, plus files discovered during generation — added as rows only, per Build phase rules.)
 
 | File path | User stories |
 |-----------|--------------|
@@ -12,6 +12,7 @@
 | code/backend/src/db/prismaClient.js | US-01: Register; US-02: Login; US-03: Create Task; US-04: View My Tasks; US-05: Edit My Task; US-06: Delete My Task; US-07: View All Users; US-08: View All Tasks; US-09: Change User Role; US-10: Delete User |
 | code/backend/src/utils/passwordHasher.js | US-01: Register; US-02: Login |
 | code/backend/src/utils/tokenService.js | US-02: Login |
+| code/backend/tests/setupEnv.js | US-01: Register; US-02: Login; US-03: Create Task; US-04: View My Tasks; US-05: Edit My Task; US-06: Delete My Task; US-07: View All Users; US-08: View All Tasks; US-09: Change User Role; US-10: Delete User |
 | code/backend/tests/unit/passwordHasher.test.js | US-01: Register; US-02: Login |
 | code/backend/tests/unit/tokenService.test.js | US-02: Login |
 | code/backend/src/dataAccess/userDataAccess.js | US-01: Register; US-02: Login; US-07: View All Users; US-09: Change User Role; US-10: Delete User |
