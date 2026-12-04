@@ -45,3 +45,8 @@ output "admin_seed_password_secret_name" {
   description = "Secrets Manager secret name holding the seeded admin's initial password"
   value       = aws_secretsmanager_secret.admin_seed_password.name
 }
+
+output "deploy_bucket" {
+  description = "Private S3 bucket used to stage release bundles for deployment via Systems Manager"
+  value       = aws_s3_bucket.deploy_bundles.id
+}
