@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuites name="jest tests" tests="57" failures="0" errors="0" time="2.5">
-  <testsuite name="taskController.createTask" errors="0" failures="0" skipped="0" timestamp="2026-12-04T11:41:07" time="0.511" tests="11">
-    <testcase classname="taskController.createTask rejects empty title with 400 (BR-09)" name="taskController.createTask rejects empty title with 400 (BR-09)" time="0.003">
+<testsuites name="jest tests" tests="57" failures="0" errors="0" time="1.925">
+  <testsuite name="taskController.createTask" errors="0" failures="0" skipped="0" timestamp="2026-12-04T11:44:17" time="0.378" tests="11">
+    <testcase classname="taskController.createTask rejects empty title with 400 (BR-09)" name="taskController.createTask rejects empty title with 400 (BR-09)" time="0.002">
     </testcase>
-    <testcase classname="taskController.createTask rejects title over 100 chars with 400 (BR-09)" name="taskController.createTask rejects title over 100 chars with 400 (BR-09)" time="0.001">
+    <testcase classname="taskController.createTask rejects title over 100 chars with 400 (BR-09)" name="taskController.createTask rejects title over 100 chars with 400 (BR-09)" time="0">
     </testcase>
     <testcase classname="taskController.createTask rejects description over 1000 chars with 400 (BR-09)" name="taskController.createTask rejects description over 1000 chars with 400 (BR-09)" time="0.001">
     </testcase>
@@ -11,31 +11,31 @@
     </testcase>
     <testcase classname="taskController.listTasks returns only the caller&apos;s own tasks, empty array if none (US-04)" name="taskController.listTasks returns only the caller&apos;s own tasks, empty array if none (US-04)" time="0.001">
     </testcase>
-    <testcase classname="taskController.updateTask returns 404 when task does not exist" name="taskController.updateTask returns 404 when task does not exist" time="0.001">
+    <testcase classname="taskController.updateTask returns 404 when task does not exist" name="taskController.updateTask returns 404 when task does not exist" time="0">
     </testcase>
     <testcase classname="taskController.updateTask returns 403 when caller does not own the task (BR-08)" name="taskController.updateTask returns 403 when caller does not own the task (BR-08)" time="0.001">
     </testcase>
     <testcase classname="taskController.updateTask rejects empty title on edit with 400 (US-05)" name="taskController.updateTask rejects empty title on edit with 400 (US-05)" time="0">
     </testcase>
-    <testcase classname="taskController.updateTask updates and returns 200 when owned and valid" name="taskController.updateTask updates and returns 200 when owned and valid" time="0.001">
+    <testcase classname="taskController.updateTask updates and returns 200 when owned and valid" name="taskController.updateTask updates and returns 200 when owned and valid" time="0">
     </testcase>
     <testcase classname="taskController.deleteTask returns 403 when caller does not own the task (BR-08)" name="taskController.deleteTask returns 403 when caller does not own the task (BR-08)" time="0">
     </testcase>
     <testcase classname="taskController.deleteTask deletes and returns 204 when owned" name="taskController.deleteTask deletes and returns 204 when owned" time="0">
     </testcase>
   </testsuite>
-  <testsuite name="adminController.listUsers" errors="0" failures="0" skipped="0" timestamp="2026-12-04T11:41:08" time="0.119" tests="9">
+  <testsuite name="adminController.listUsers" errors="0" failures="0" skipped="0" timestamp="2026-12-04T11:44:17" time="0.079" tests="9">
     <testcase classname="adminController.listUsers returns users without password hashes" name="adminController.listUsers returns users without password hashes" time="0.001">
     </testcase>
     <testcase classname="adminController.listAllTasks returns all tasks joined with owner email" name="adminController.listAllTasks returns all tasks joined with owner email" time="0">
     </testcase>
-    <testcase classname="adminController.changeUserRole rejects invalid role value with 400 (BR-14)" name="adminController.changeUserRole rejects invalid role value with 400 (BR-14)" time="0">
+    <testcase classname="adminController.changeUserRole rejects invalid role value with 400 (BR-14)" name="adminController.changeUserRole rejects invalid role value with 400 (BR-14)" time="0.001">
     </testcase>
-    <testcase classname="adminController.changeUserRole returns 404 when target user not found" name="adminController.changeUserRole returns 404 when target user not found" time="0.001">
+    <testcase classname="adminController.changeUserRole returns 404 when target user not found" name="adminController.changeUserRole returns 404 when target user not found" time="0">
     </testcase>
-    <testcase classname="adminController.changeUserRole blocks demoting the last remaining admin, including self (BR-12)" name="adminController.changeUserRole blocks demoting the last remaining admin, including self (BR-12)" time="0">
+    <testcase classname="adminController.changeUserRole blocks demoting the last remaining admin, including self (BR-12)" name="adminController.changeUserRole blocks demoting the last remaining admin, including self (BR-12)" time="0.001">
     </testcase>
-    <testcase classname="adminController.changeUserRole allows demoting an admin when another admin remains" name="adminController.changeUserRole allows demoting an admin when another admin remains" time="0.001">
+    <testcase classname="adminController.changeUserRole allows demoting an admin when another admin remains" name="adminController.changeUserRole allows demoting an admin when another admin remains" time="0">
     </testcase>
     <testcase classname="adminController.deleteUser returns 404 when target user not found" name="adminController.deleteUser returns 404 when target user not found" time="0">
     </testcase>
@@ -44,8 +44,8 @@
     <testcase classname="adminController.deleteUser deletes a non-admin user and returns 204 (cascades tasks, BR-13)" name="adminController.deleteUser deletes a non-admin user and returns 204 (cascades tasks, BR-13)" time="0">
     </testcase>
   </testsuite>
-  <testsuite name="authController.register" errors="0" failures="0" skipped="0" timestamp="2026-12-04T11:41:08" time="0.208" tests="7">
-    <testcase classname="authController.register rejects missing email/password with 400" name="authController.register rejects missing email/password with 400" time="0.001">
+  <testsuite name="authController.register" errors="0" failures="0" skipped="0" timestamp="2026-12-04T11:44:17" time="0.149" tests="7">
+    <testcase classname="authController.register rejects missing email/password with 400" name="authController.register rejects missing email/password with 400" time="0">
     </testcase>
     <testcase classname="authController.register rejects invalid email format with 400" name="authController.register rejects invalid email format with 400" time="0.001">
     </testcase>
@@ -53,84 +53,84 @@
     </testcase>
     <testcase classname="authController.register creates user with role=user and returns 201 + token (BR-03, BR-05)" name="authController.register creates user with role=user and returns 201 + token (BR-03, BR-05)" time="0.001">
     </testcase>
-    <testcase classname="authController.login rejects unknown email with generic 401 (BR-04)" name="authController.login rejects unknown email with generic 401 (BR-04)" time="0.001">
+    <testcase classname="authController.login rejects unknown email with generic 401 (BR-04)" name="authController.login rejects unknown email with generic 401 (BR-04)" time="0">
     </testcase>
     <testcase classname="authController.login rejects wrong password with the identical generic 401 (BR-04)" name="authController.login rejects wrong password with the identical generic 401 (BR-04)" time="0">
     </testcase>
     <testcase classname="authController.login returns 200 + token on success" name="authController.login returns 200 + token on success" time="0.001">
     </testcase>
   </testsuite>
-  <testsuite name="Admin API (integration)" errors="0" failures="0" skipped="0" timestamp="2026-12-04T11:41:08" time="0.362" tests="6">
-    <testcase classname="Admin API (integration) rejects a non-admin caller with 403 (BR-11)" name="Admin API (integration) rejects a non-admin caller with 403 (BR-11)" time="0.03">
+  <testsuite name="Admin API (integration)" errors="0" failures="0" skipped="0" timestamp="2026-12-04T11:44:17" time="0.266" tests="6">
+    <testcase classname="Admin API (integration) rejects a non-admin caller with 403 (BR-11)" name="Admin API (integration) rejects a non-admin caller with 403 (BR-11)" time="0.025">
     </testcase>
-    <testcase classname="Admin API (integration) rejects an unauthenticated caller with 401" name="Admin API (integration) rejects an unauthenticated caller with 401" time="0.006">
+    <testcase classname="Admin API (integration) rejects an unauthenticated caller with 401" name="Admin API (integration) rejects an unauthenticated caller with 401" time="0.005">
     </testcase>
-    <testcase classname="Admin API (integration) GET /api/admin/users returns all users for an admin caller" name="Admin API (integration) GET /api/admin/users returns all users for an admin caller" time="0.005">
+    <testcase classname="Admin API (integration) GET /api/admin/users returns all users for an admin caller" name="Admin API (integration) GET /api/admin/users returns all users for an admin caller" time="0.003">
     </testcase>
-    <testcase classname="Admin API (integration) GET /api/admin/tasks returns all tasks for an admin caller" name="Admin API (integration) GET /api/admin/tasks returns all tasks for an admin caller" time="0.004">
+    <testcase classname="Admin API (integration) GET /api/admin/tasks returns all tasks for an admin caller" name="Admin API (integration) GET /api/admin/tasks returns all tasks for an admin caller" time="0.002">
     </testcase>
-    <testcase classname="Admin API (integration) PATCH /api/admin/users/:id/role blocks demoting the last admin (BR-12)" name="Admin API (integration) PATCH /api/admin/users/:id/role blocks demoting the last admin (BR-12)" time="0.016">
+    <testcase classname="Admin API (integration) PATCH /api/admin/users/:id/role blocks demoting the last admin (BR-12)" name="Admin API (integration) PATCH /api/admin/users/:id/role blocks demoting the last admin (BR-12)" time="0.009">
     </testcase>
-    <testcase classname="Admin API (integration) DELETE /api/admin/users/:id cascades and returns 204 for a non-admin target" name="Admin API (integration) DELETE /api/admin/users/:id cascades and returns 204 for a non-admin target" time="0.005">
-    </testcase>
-  </testsuite>
-  <testsuite name="Auth API (integration)" errors="0" failures="0" skipped="0" timestamp="2026-12-04T11:41:08" time="0.429" tests="4">
-    <testcase classname="Auth API (integration) POST /api/auth/register creates a user and returns a token" name="Auth API (integration) POST /api/auth/register creates a user and returns a token" time="0.069">
-    </testcase>
-    <testcase classname="Auth API (integration) POST /api/auth/register rejects a duplicate email with 409" name="Auth API (integration) POST /api/auth/register rejects a duplicate email with 409" time="0.003">
-    </testcase>
-    <testcase classname="Auth API (integration) POST /api/auth/login returns a token on valid credentials" name="Auth API (integration) POST /api/auth/login returns a token on valid credentials" time="0.124">
-    </testcase>
-    <testcase classname="Auth API (integration) POST /api/auth/login returns identical 401 for unknown email and wrong password (BR-04)" name="Auth API (integration) POST /api/auth/login returns identical 401 for unknown email and wrong password (BR-04)" time="0.125">
+    <testcase classname="Admin API (integration) DELETE /api/admin/users/:id cascades and returns 204 for a non-admin target" name="Admin API (integration) DELETE /api/admin/users/:id cascades and returns 204 for a non-admin target" time="0.003">
     </testcase>
   </testsuite>
-  <testsuite name="Tasks API (integration)" errors="0" failures="0" skipped="0" timestamp="2026-12-04T11:41:09" time="0.118" tests="4">
-    <testcase classname="Tasks API (integration) rejects requests without a token with 401" name="Tasks API (integration) rejects requests without a token with 401" time="0.004">
+  <testsuite name="Auth API (integration)" errors="0" failures="0" skipped="0" timestamp="2026-12-04T11:44:17" time="0.358" tests="4">
+    <testcase classname="Auth API (integration) POST /api/auth/register creates a user and returns a token" name="Auth API (integration) POST /api/auth/register creates a user and returns a token" time="0.058">
     </testcase>
-    <testcase classname="Tasks API (integration) GET /api/tasks returns only the caller&apos;s own tasks" name="Tasks API (integration) GET /api/tasks returns only the caller&apos;s own tasks" time="0.007">
+    <testcase classname="Auth API (integration) POST /api/auth/register rejects a duplicate email with 409" name="Auth API (integration) POST /api/auth/register rejects a duplicate email with 409" time="0.002">
     </testcase>
-    <testcase classname="Tasks API (integration) PUT /api/tasks/:id returns 403 when the caller does not own the task (BR-08)" name="Tasks API (integration) PUT /api/tasks/:id returns 403 when the caller does not own the task (BR-08)" time="0.006">
+    <testcase classname="Auth API (integration) POST /api/auth/login returns a token on valid credentials" name="Auth API (integration) POST /api/auth/login returns a token on valid credentials" time="0.107">
     </testcase>
-    <testcase classname="Tasks API (integration) DELETE /api/tasks/:id succeeds for the owner" name="Tasks API (integration) DELETE /api/tasks/:id succeeds for the owner" time="0.004">
+    <testcase classname="Auth API (integration) POST /api/auth/login returns identical 401 for unknown email and wrong password (BR-04)" name="Auth API (integration) POST /api/auth/login returns identical 401 for unknown email and wrong password (BR-04)" time="0.108">
     </testcase>
   </testsuite>
-  <testsuite name="authMiddleware.verifyToken" errors="0" failures="0" skipped="0" timestamp="2026-12-04T11:41:09" time="0.045" tests="3">
-    <testcase classname="authMiddleware.verifyToken returns 401 when Authorization header is missing" name="authMiddleware.verifyToken returns 401 when Authorization header is missing" time="0.001">
+  <testsuite name="Tasks API (integration)" errors="0" failures="0" skipped="0" timestamp="2026-12-04T11:44:18" time="0.098" tests="4">
+    <testcase classname="Tasks API (integration) rejects requests without a token with 401" name="Tasks API (integration) rejects requests without a token with 401" time="0.002">
+    </testcase>
+    <testcase classname="Tasks API (integration) GET /api/tasks returns only the caller&apos;s own tasks" name="Tasks API (integration) GET /api/tasks returns only the caller&apos;s own tasks" time="0.005">
+    </testcase>
+    <testcase classname="Tasks API (integration) PUT /api/tasks/:id returns 403 when the caller does not own the task (BR-08)" name="Tasks API (integration) PUT /api/tasks/:id returns 403 when the caller does not own the task (BR-08)" time="0.004">
+    </testcase>
+    <testcase classname="Tasks API (integration) DELETE /api/tasks/:id succeeds for the owner" name="Tasks API (integration) DELETE /api/tasks/:id succeeds for the owner" time="0.002">
+    </testcase>
+  </testsuite>
+  <testsuite name="authMiddleware.verifyToken" errors="0" failures="0" skipped="0" timestamp="2026-12-04T11:44:18" time="0.031" tests="3">
+    <testcase classname="authMiddleware.verifyToken returns 401 when Authorization header is missing" name="authMiddleware.verifyToken returns 401 when Authorization header is missing" time="0">
     </testcase>
     <testcase classname="authMiddleware.verifyToken returns 401 when token is invalid/expired" name="authMiddleware.verifyToken returns 401 when token is invalid/expired" time="0.001">
     </testcase>
     <testcase classname="authMiddleware.verifyToken attaches req.user and calls next on valid token" name="authMiddleware.verifyToken attaches req.user and calls next on valid token" time="0">
     </testcase>
   </testsuite>
-  <testsuite name="adminSeeder.seedAdminIfMissing (BR-15)" errors="0" failures="0" skipped="0" timestamp="2026-12-04T11:41:09" time="0.06" tests="2">
-    <testcase classname="adminSeeder.seedAdminIfMissing (BR-15) does nothing if the admin account already exists" name="adminSeeder.seedAdminIfMissing (BR-15) does nothing if the admin account already exists" time="0.001">
+  <testsuite name="adminSeeder.seedAdminIfMissing (BR-15)" errors="0" failures="0" skipped="0" timestamp="2026-12-04T11:44:18" time="0.042" tests="2">
+    <testcase classname="adminSeeder.seedAdminIfMissing (BR-15) does nothing if the admin account already exists" name="adminSeeder.seedAdminIfMissing (BR-15) does nothing if the admin account already exists" time="0">
     </testcase>
     <testcase classname="adminSeeder.seedAdminIfMissing (BR-15) creates the admin account with role=admin when missing" name="adminSeeder.seedAdminIfMissing (BR-15) creates the admin account with role=admin when missing" time="0.001">
     </testcase>
   </testsuite>
-  <testsuite name="tokenService" errors="0" failures="0" skipped="0" timestamp="2026-12-04T11:41:09" time="0.058" tests="5">
-    <testcase classname="tokenService issues a 1-hour token" name="tokenService issues a 1-hour token" time="0.001">
+  <testsuite name="tokenService" errors="0" failures="0" skipped="0" timestamp="2026-12-04T11:44:18" time="0.033" tests="5">
+    <testcase classname="tokenService issues a 1-hour token" name="tokenService issues a 1-hour token" time="0">
     </testcase>
-    <testcase classname="tokenService issues a token that verifies back to the same userId and role" name="tokenService issues a token that verifies back to the same userId and role" time="0.002">
+    <testcase classname="tokenService issues a token that verifies back to the same userId and role" name="tokenService issues a token that verifies back to the same userId and role" time="0.001">
     </testcase>
-    <testcase classname="tokenService throws when verifying a malformed token" name="tokenService throws when verifying a malformed token" time="0.006">
+    <testcase classname="tokenService throws when verifying a malformed token" name="tokenService throws when verifying a malformed token" time="0.004">
     </testcase>
-    <testcase classname="tokenService throws when verifying a token signed with a different secret" name="tokenService throws when verifying a token signed with a different secret" time="0.002">
+    <testcase classname="tokenService throws when verifying a token signed with a different secret" name="tokenService throws when verifying a token signed with a different secret" time="0.001">
     </testcase>
     <testcase classname="tokenService throws when verifying an already-expired token" name="tokenService throws when verifying an already-expired token" time="0.002">
     </testcase>
   </testsuite>
-  <testsuite name="passwordHasher" errors="0" failures="0" skipped="0" timestamp="2026-12-04T11:41:09" time="0.464" tests="4">
-    <testcase classname="passwordHasher hashes a password to a value different from the plaintext" name="passwordHasher hashes a password to a value different from the plaintext" time="0.061">
+  <testsuite name="passwordHasher" errors="0" failures="0" skipped="0" timestamp="2026-12-04T11:44:18" time="0.393" tests="4">
+    <testcase classname="passwordHasher hashes a password to a value different from the plaintext" name="passwordHasher hashes a password to a value different from the plaintext" time="0.053">
     </testcase>
-    <testcase classname="passwordHasher verifies a correct password against its own hash" name="passwordHasher verifies a correct password against its own hash" time="0.119">
+    <testcase classname="passwordHasher verifies a correct password against its own hash" name="passwordHasher verifies a correct password against its own hash" time="0.104">
     </testcase>
-    <testcase classname="passwordHasher rejects an incorrect password against a hash" name="passwordHasher rejects an incorrect password against a hash" time="0.119">
+    <testcase classname="passwordHasher rejects an incorrect password against a hash" name="passwordHasher rejects an incorrect password against a hash" time="0.104">
     </testcase>
-    <testcase classname="passwordHasher produces different hashes for the same password on repeated calls (salted)" name="passwordHasher produces different hashes for the same password on repeated calls (salted)" time="0.119">
+    <testcase classname="passwordHasher produces different hashes for the same password on repeated calls (salted)" name="passwordHasher produces different hashes for the same password on repeated calls (salted)" time="0.104">
     </testcase>
   </testsuite>
-  <testsuite name="roleMiddleware.requireAdmin" errors="0" failures="0" skipped="0" timestamp="2026-12-04T11:41:10" time="0.032" tests="2">
+  <testsuite name="roleMiddleware.requireAdmin" errors="0" failures="0" skipped="0" timestamp="2026-12-04T11:44:18" time="0.023" tests="2">
     <testcase classname="roleMiddleware.requireAdmin returns 403 when caller role is not admin (BR-11)" name="roleMiddleware.requireAdmin returns 403 when caller role is not admin (BR-11)" time="0.001">
     </testcase>
     <testcase classname="roleMiddleware.requireAdmin calls next when caller is admin" name="roleMiddleware.requireAdmin calls next when caller is admin" time="0">
