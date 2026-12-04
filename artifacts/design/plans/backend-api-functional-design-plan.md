@@ -6,11 +6,11 @@ Detailed, technology-agnostic business logic design for the **Backend API** unit
 ## Plan Steps
 - [x] Analyze unit context (unit-of-work, story map, approved app-architecture components/methods)
 - [x] Identify clarification points affecting business logic/rules
-- [ ] Collect answers
-- [ ] Generate `business-logic-model.md`
-- [ ] Generate `business-rules.md`
-- [ ] Generate `domain-entities.md`
-- [ ] Log completion and auto-continue
+- [x] Collect answers
+- [x] Generate `business-logic-model.md`
+- [x] Generate `business-rules.md`
+- [x] Generate `domain-entities.md`
+- [x] Log completion and auto-continue
 
 ## Clarifying Questions
 
