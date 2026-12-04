@@ -28,43 +28,43 @@
 
 ## Step 1: Foundation — Project Structure, Database, Repositories
 
-- [ ] `code/backend/package.json` — dependencies/devDependencies above, `npm start`/`npm run dev`/`npm test` scripts, Jest config inline
-- [ ] `code/backend/.env.example` — `PORT`, `JWT_SECRET`, `JWT_EXPIRES_IN=24h`, `DB_PATH`, `CORS_ORIGIN`
-- [ ] `code/backend/.gitignore` — `node_modules/`, `.env`, `*.sqlite`, `coverage/`
-- [ ] `code/backend/src/config/db.js` — opens/creates the SQLite file at `DB_PATH` via `better-sqlite3`, exports the db handle
-- [ ] `code/backend/src/db/migrate.js` — creates `users` and `leave_requests` tables (DDL matching `functional-design/domain-entities.md`) if they don't exist; called on server startup
-- [ ] `code/backend/src/dto/mappers.js` — `toUserDTO(row)` (strips `password_hash`), `toLeaveRequestDTO(row)`
-- [ ] `code/backend/src/utils/validators.js` — email format, password length (BR-U2), required-field, date format/ordering (BR-L1, BR-L2) helpers
-- [ ] `code/backend/src/repositories/userRepository.js` — `findByEmail`, `findById`, `insert`, `update`, `findAll`, `countAll` (per `component-methods.md`)
-- [ ] `code/backend/src/repositories/leaveRequestRepository.js` — `insert`, `findByEmployeeId`, `findAll`, `findById`, `update`
-- [ ] `code/backend/tests/repositories/userRepository.test.js` — unit tests against an in-memory/temp SQLite db
-- [ ] `code/backend/tests/repositories/leaveRequestRepository.test.js` — unit tests against an in-memory/temp SQLite db
+- [x] `code/backend/package.json` — dependencies/devDependencies above, `npm start`/`npm run dev`/`npm test` scripts, Jest config inline
+- [x] `code/backend/.env.example` — `PORT`, `JWT_SECRET`, `JWT_EXPIRES_IN=24h`, `DB_PATH`, `CORS_ORIGIN`
+- [x] `code/backend/.gitignore` — `node_modules/`, `.env`, `*.sqlite`, `coverage/`
+- [x] `code/backend/src/config/db.js` — opens/creates the SQLite file at `DB_PATH` via `better-sqlite3`, exports the db handle
+- [x] `code/backend/src/db/migrate.js` — creates `users` and `leave_requests` tables (DDL matching `functional-design/domain-entities.md`) if they don't exist; called on server startup
+- [x] `code/backend/src/dto/mappers.js` — `toUserDTO(row)` (strips `password_hash`), `toLeaveRequestDTO(row)`
+- [x] `code/backend/src/utils/validators.js` — email format, password length (BR-U2), required-field, date format/ordering (BR-L1, BR-L2) helpers
+- [x] `code/backend/src/repositories/userRepository.js` — `findByEmail`, `findById`, `insert`, `update`, `findAll`, `countAll` (per `component-methods.md`)
+- [x] `code/backend/src/repositories/leaveRequestRepository.js` — `insert`, `findByEmployeeId`, `findAll`, `findById`, `update`
+- [x] `code/backend/tests/repositories/userRepository.test.js` — unit tests against an in-memory/temp SQLite db
+- [x] `code/backend/tests/repositories/leaveRequestRepository.test.js` — unit tests against an in-memory/temp SQLite db
 
 ## Step 2: Business Logic, API Routes, Middleware
 
-- [ ] `code/backend/src/errors/AppError.js` — typed error class `{ code, status, message }`
-- [ ] `code/backend/src/middleware/errorHandler.js` — converts thrown `AppError` (or unexpected errors → `INTERNAL_ERROR`/500) into the `{ error: { code, message } }` envelope
-- [ ] `code/backend/src/middleware/auth.js` — `verifyToken` (BR-T1, Process 3), `requireRole([...])` (BR-R1)
-- [ ] `code/backend/src/services/authService.js` — `register` (BR-U1 first-user-becomes-Admin, BR-U2, BR-U3), `login` (BR-R3), per `business-logic-model.md` Processes 1–2
-- [ ] `code/backend/src/services/userManagementService.js` — `listUsers`, `createUser` (BR-U2, BR-U3, BR-U4), `updateUser`, `deactivateUser` (BR-U5)
-- [ ] `code/backend/src/services/leaveRequestService.js` — `createLeaveRequest` (BR-L1, BR-L2, BR-L3, BR-L4), `listMyLeaveRequests` (BR-R2), `listAllLeaveRequests`, `approveLeaveRequest`/`rejectLeaveRequest` (BR-L5, BR-L6)
-- [ ] `code/backend/src/routes/authRoutes.js` — `POST /register`, `POST /login`, `GET /me`
-- [ ] `code/backend/src/routes/userRoutes.js` — all routes gated `verifyToken` + `requireRole(['Admin'])`
-- [ ] `code/backend/src/routes/leaveRequestRoutes.js` — create/list gated to any authenticated role; approve/reject + list-all gated `requireRole(['Manager','Admin'])`
-- [ ] `code/backend/src/app.js` — Express app: `cors({ origin: CORS_ORIGIN })`, `express.json()`, mounts `/api/auth`, `/api/users`, `/api/leave-requests`, mounts `errorHandler` last
-- [ ] `code/backend/src/server.js` — runs `migrate.js`, starts `app.listen(PORT)`
-- [ ] `code/backend/tests/services/authService.test.js`
-- [ ] `code/backend/tests/services/userManagementService.test.js`
-- [ ] `code/backend/tests/services/leaveRequestService.test.js`
-- [ ] `code/backend/tests/middleware/auth.test.js`
-- [ ] `code/backend/tests/routes/authRoutes.test.js` — supertest against `app.js` (first-user-becomes-Admin covered here)
-- [ ] `code/backend/tests/routes/userRoutes.test.js` — supertest, role-gating covered
-- [ ] `code/backend/tests/routes/leaveRequestRoutes.test.js` — supertest, full lifecycle (submit → approve/reject) covered
+- [x] `code/backend/src/errors/AppError.js` — typed error class `{ code, status, message }`
+- [x] `code/backend/src/middleware/errorHandler.js` — converts thrown `AppError` (or unexpected errors → `INTERNAL_ERROR`/500) into the `{ error: { code, message } }` envelope
+- [x] `code/backend/src/middleware/auth.js` — `verifyToken` (BR-T1, Process 3), `requireRole([...])` (BR-R1)
+- [x] `code/backend/src/services/authService.js` — `register` (BR-U1 first-user-becomes-Admin, BR-U2, BR-U3), `login` (BR-R3), per `business-logic-model.md` Processes 1–2
+- [x] `code/backend/src/services/userManagementService.js` — `listUsers`, `createUser` (BR-U2, BR-U3, BR-U4), `updateUser`, `deactivateUser` (BR-U5)
+- [x] `code/backend/src/services/leaveRequestService.js` — `createLeaveRequest` (BR-L1, BR-L2, BR-L3, BR-L4), `listMyLeaveRequests` (BR-R2), `listAllLeaveRequests`, `approveLeaveRequest`/`rejectLeaveRequest` (BR-L5, BR-L6)
+- [x] `code/backend/src/routes/authRoutes.js` — `POST /register`, `POST /login`, `GET /me`
+- [x] `code/backend/src/routes/userRoutes.js` — all routes gated `verifyToken` + `requireRole(['Admin'])`
+- [x] `code/backend/src/routes/leaveRequestRoutes.js` — create/list gated to any authenticated role; approve/reject + list-all gated `requireRole(['Manager','Admin'])`
+- [x] `code/backend/src/app.js` — Express app: `cors({ origin: CORS_ORIGIN })`, `express.json()`, mounts `/api/auth`, `/api/users`, `/api/leave-requests`, mounts `errorHandler` last
+- [x] `code/backend/src/server.js` — runs `migrate.js`, starts `app.listen(PORT)`
+- [x] `code/backend/tests/services/authService.test.js`
+- [x] `code/backend/tests/services/userManagementService.test.js`
+- [x] `code/backend/tests/services/leaveRequestService.test.js`
+- [x] `code/backend/tests/middleware/auth.test.js`
+- [x] `code/backend/tests/routes/authRoutes.test.js` — supertest against `app.js` (first-user-becomes-Admin covered here)
+- [x] `code/backend/tests/routes/userRoutes.test.js` — supertest, role-gating covered
+- [x] `code/backend/tests/routes/leaveRequestRoutes.test.js` — supertest, full lifecycle (submit → approve/reject) covered
 
 ## Step 3: Documentation and Deployment
 
-- [ ] `code/backend/README.md` — setup, run, env vars, API endpoint summary with example requests/responses
-- [ ] `artifacts/build/backend-api/docs/api-documentation.md` — full endpoint reference (method, path, auth/role requirement, request/response shape, error codes) for the Frontend Web App unit to build against
+- [x] `code/backend/README.md` — setup, run, env vars, API endpoint summary with example requests/responses
+- [x] `artifacts/build/backend-api/docs/api-documentation.md` — full endpoint reference (method, path, auth/role requirement, request/response shape, error codes) for the Frontend Web App unit to build against
 
 ---
 
@@ -104,3 +104,5 @@
 | code/backend/README.md | FR-1 … FR-17 (setup/run instructions) |
 
 **Self-check**: 27 planned `code/` files in Steps 1–3 == 27 rows above (excluding the one `artifacts/build/...` documentation row, which is not a `code/` file).
+
+**Status**: ✅ All steps complete — all 27 code files and the supporting documentation file generated.
