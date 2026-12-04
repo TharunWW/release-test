@@ -387,3 +387,37 @@ resource "aws_s3_bucket_policy" "frontend" {
   })
   depends_on = [aws_s3_bucket_public_access_block.frontend, aws_s3_account_public_access_block.this]
 }
+
+# ---------------------------------------------------------------------------
+# Deployment — private S3 bucket for release bundles. The backend instance has
+# no SSH access; code is shipped to it by uploading a bundle here and running
+# Systems Manager Run Command on the instance to fetch and install it.
+# ---------------------------------------------------------------------------
+
+resource "aws_s3_bucket" "deploy_bundles" {
+  bucket        = "task-manager-deploy-${var.name_suffix}-${random_string.frontend_bucket_suffix.result}"
+  force_destroy = true
+  tags          = merge(local.common_tags, { Name = "task-manager-deploy-${var.name_suffix}" })
+}
+
+resource "aws_s3_bucket_public_access_block" "deploy_bundles" {
+  bucket                  = aws_s3_bucket.deploy_bundles.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_iam_role_policy" "backend_deploy_bundles" {
+  name = "backend-deploy-bundles-access-${var.name_suffix}"
+  role = aws_iam_role.backend.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = ["s3:GetObject"]
+      Resource = ["${aws_s3_bucket.deploy_bundles.arn}/*"]
+    }]
+  })
+}
