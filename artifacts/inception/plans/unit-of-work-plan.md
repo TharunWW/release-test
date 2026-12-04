@@ -29,7 +29,7 @@ B) Single unit — build it as one combined full-stack unit instead of splitting
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### Question 2 — Inter-Unit Communication
 How should the Frontend Web App talk to the Backend API during local development and in the generated code?
@@ -40,7 +40,7 @@ B) REST over HTTP with a dev-time proxy — frontend dev server proxies `/api/*`
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### Question 3 — Code Organization (Greenfield, multi-unit)
 How should the two units be laid out in the generated `code/` folder?
@@ -51,4 +51,4 @@ B) Monorepo with a shared root `package.json`/workspace tooling tying both toget
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
