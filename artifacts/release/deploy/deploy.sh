@@ -22,6 +22,9 @@
 #        - start/restart both and confirm the app answers locally on the instance
 #   4. Waits for the SSM command to finish and fails loudly if it didn't succeed.
 #
+# The SSM wait loop shows the real AWS error (it is no longer swallowed) and, if the
+# instance never registers, prints the instance state and console output for diagnosis.
+#
 # The "Check the application is up" step in the pipeline (outside this script) then polls
 # the public health_check_url Terraform output until it answers, as the final proof.
 
@@ -57,13 +60,21 @@ for i in $(seq 1 30); do
   PING=$(aws ssm describe-instance-information \
     --filters "Key=InstanceIds,Values=${INSTANCE_ID}" \
     --region "$REGION" \
-    --query "InstanceInformationList[0].PingStatus" --output text 2>/dev/null || echo "None")
+    --query "InstanceInformationList[0].PingStatus" --output text 2>/tmp/ssm-describe.err) || {
+      echo "describe-instance-information failed:"; cat /tmp/ssm-describe.err; PING="Error"; }
   echo "Attempt $i/30: SSM PingStatus=${PING}"
   if [ "$PING" = "Online" ]; then SSM_ONLINE="true"; break; fi
   sleep 10
 done
 if [ "$SSM_ONLINE" != "true" ]; then
   echo "##[error]Instance ${INSTANCE_ID} never registered Online with SSM - cannot deploy without SSH."
+  echo "--- diagnostics: instance state, IAM profile, public IP ---"
+  aws ec2 describe-instances --instance-ids "$INSTANCE_ID" --region "$REGION" \
+    --query "Reservations[0].Instances[0].{State:State.Name,Profile:IamInstanceProfile.Arn,PublicIp:PublicIpAddress,Subnet:SubnetId}" \
+    --output table || true
+  echo "--- diagnostics: instance console output (tail) ---"
+  aws ec2 get-console-output --instance-id "$INSTANCE_ID" --region "$REGION" --latest \
+    --query Output --output text 2>&1 | tail -n 60 || true
   exit 1
 fi
 
