@@ -7,18 +7,18 @@ Terraform will perform the following actions:
 
   # aws_eip_association.app must be replaced
 -/+ resource "aws_eip_association" "app" {
-      ~ id                   = "eipassoc-0991d9f4e27478ce9" -> (known after apply)
-      ~ instance_id          = "i-0d518c1014ecb6ee0" -> (known after apply) # forces replacement
-      ~ network_interface_id = "eni-074c20801109354b1" -> (known after apply)
-      ~ private_ip_address   = "10.42.1.178" -> (known after apply)
+      ~ id                   = "eipassoc-09082508ef6eca8aa" -> (known after apply)
+      ~ instance_id          = "i-008f29b3a28cdf0eb" -> (known after apply) # forces replacement
+      ~ network_interface_id = "eni-02e1a22681d496293" -> (known after apply)
+      ~ private_ip_address   = "10.42.1.229" -> (known after apply)
       ~ public_ip            = "35.170.206.157" -> (known after apply)
         # (1 unchanged attribute hidden)
     }
 
   # aws_instance.app must be replaced
 -/+ resource "aws_instance" "app" {
-      ~ ami                                  = "ami-028af12774b1813cb" -> "ami-000d209a4fc9822c4" # forces replacement
-      ~ arn                                  = "arn:aws:ec2:us-east-1:869588908060:instance/i-0d518c1014ecb6ee0" -> (known after apply)
+      ~ ami                                  = "ami-000d209a4fc9822c4" -> "ami-0f89c34c58de6af79" # forces replacement
+      ~ arn                                  = "arn:aws:ec2:us-east-1:869588908060:instance/i-008f29b3a28cdf0eb" -> (known after apply)
       ~ associate_public_ip_address          = true -> (known after apply)
       ~ availability_zone                    = "us-east-1a" -> (known after apply)
       ~ cpu_core_count                       = 1 -> (known after apply)
@@ -30,7 +30,7 @@ Terraform will perform the following actions:
       - hibernation                          = false -> null
       + host_id                              = (known after apply)
       + host_resource_group_arn              = (known after apply)
-      ~ id                                   = "i-0d518c1014ecb6ee0" -> (known after apply)
+      ~ id                                   = "i-008f29b3a28cdf0eb" -> (known after apply)
       ~ instance_initiated_shutdown_behavior = "stop" -> (known after apply)
       + instance_lifecycle                   = (known after apply)
       ~ instance_state                       = "running" -> (known after apply)
@@ -42,9 +42,9 @@ Terraform will perform the following actions:
       + password_data                        = (known after apply)
       + placement_group                      = (known after apply)
       ~ placement_partition_number           = 0 -> (known after apply)
-      ~ primary_network_interface_id         = "eni-074c20801109354b1" -> (known after apply)
-      ~ private_dns                          = "ip-10-42-1-178.ec2.internal" -> (known after apply)
-      ~ private_ip                           = "10.42.1.178" -> (known after apply)
+      ~ primary_network_interface_id         = "eni-02e1a22681d496293" -> (known after apply)
+      ~ private_dns                          = "ip-10-42-1-229.ec2.internal" -> (known after apply)
+      ~ private_ip                           = "10.42.1.229" -> (known after apply)
       ~ public_dns                           = "ec2-35-170-206-157.compute-1.amazonaws.com" -> (known after apply)
       ~ public_ip                            = "35.170.206.157" -> (known after apply)
       ~ secondary_private_ips                = [] -> (known after apply)
@@ -55,9 +55,8 @@ Terraform will perform the following actions:
             "Project" = "leave-management-system"
         }
       ~ tenancy                              = "default" -> (known after apply)
-      ~ user_data                            = "3b04d5b5f05d06220116451e6cd30c87cfb702c9" -> "1e6f7f7721fee39a2029e5bdf0cfb0afdde30048" # forces replacement
       + user_data_base64                     = (known after apply)
-        # (8 unchanged attributes hidden)
+        # (9 unchanged attributes hidden)
 
       ~ capacity_reservation_specification (known after apply)
       - capacity_reservation_specification {
@@ -114,8 +113,8 @@ Terraform will perform the following actions:
           - tags                  = {} -> null
           - tags_all              = {} -> null
           - throughput            = 125 -> null
-          - volume_id             = "vol-06ccd63ce4ed89334" -> null
-          - volume_size           = 2 -> null
+          - volume_id             = "vol-07528d3242c2609a9" -> null
+          - volume_size           = 8 -> null
           - volume_type           = "gp3" -> null
             # (1 unchanged attribute hidden)
         }
@@ -124,4 +123,4 @@ Terraform will perform the following actions:
 Plan: 2 to add, 0 to change, 2 to destroy.
 
 Changes to Outputs:
-  ~ instance_id               = "i-0d518c1014ecb6ee0" -> (known after apply)
+  ~ instance_id               = "i-008f29b3a28cdf0eb" -> (known after apply)
