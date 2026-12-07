@@ -73,28 +73,23 @@ EOF
 
 aws s3 cp "$REMOTE_SCRIPT" "s3://${DEPLOY_BUCKET}/releases/${GIT_SHA}/remote-deploy.sh" --region "$REGION" --only-show-errors
 
-# A freshly-launched (or just-replaced) EC2 instance can take noticeably
-# longer than a few minutes to appear in Systems Manager's inventory the
-# first time — the SSM agent is pre-installed on Amazon Linux 2023, but its
-# first registration handshake competes with the rest of first-boot work
-# (cloud-init, the user_data package installs, routing coming up) and has
-# been observed to take upward of 5 minutes on a cold instance. Widened to
-# 90 attempts * 10s = 15 minutes before declaring it a real failure.
+# SSM registration wait — narrowed from 90 attempts (15 min) to 20 attempts
+# (~3-4 min including the describe-instance-information round trips).
 #
-# IMPORTANT (this run): this exact instance has now failed to register twice
-# in a row (once at 5 min, once at 15 min) despite the IAM role already
-# having AmazonSSMManagedInstanceCore attached since well before this
-# instance was created — so a missing/late policy attachment is no longer a
-# credible explanation for THIS instance. Rather than guess a fourth time,
-# this script now captures the instance's actual EC2 console output (the
-# serial/boot console — covers cloud-init and kernel/boot messages, which is
-# where a real SSM Agent startup failure, a stuck user_data script under
-# `set -e`, or a networking problem would actually show up) and its instance
-# status checks, and prints both to the pipeline log on failure, so the next
-# diagnosis is based on real evidence instead of another guess.
+# WHY NARROWED (not widened again): this exact instance (i-05fb8dcc3478d6df8)
+# has now failed to register at both 5 minutes AND 15 minutes, across two
+# separate runs, with the IAM role's AmazonSSMManagedInstanceCore attachment
+# already confirmed in place before either attempt — so more waiting is not
+# the fix, and the longer window was actively hiding the real diagnostics:
+# the most recent 15-minute run never reached its own failure/diagnostic
+# branch at all because the pipeline run itself was cancelled externally
+# around the 11-minute mark, before attempt 90 was reached. Shortening the
+# wait to 20 attempts means the diagnostic branch below (console output +
+# instance status + network/role summary) actually executes and gets logged
+# well inside that window, instead of the run being cut off first.
 echo "==> Waiting for instance ${INSTANCE_ID} to register with Systems Manager"
 REGISTERED=false
-for i in $(seq 1 90); do
+for i in $(seq 1 20); do
   COUNT=$(aws ssm describe-instance-information --region "$REGION" \
     --filters "Key=InstanceIds,Values=${INSTANCE_ID}" \
     --query 'length(InstanceInformationList)' --output text 2>/dev/null || echo 0)
@@ -103,11 +98,11 @@ for i in $(seq 1 90); do
     REGISTERED=true
     break
   fi
-  echo "Attempt ${i}/90: not yet registered - waiting 10s"
+  echo "Attempt ${i}/20: not yet registered - waiting 10s"
   sleep 10
 done
 if [ "$REGISTERED" != "true" ]; then
-  echo "##[error]Instance ${INSTANCE_ID} never registered with Systems Manager after 15 minutes."
+  echo "##[error]Instance ${INSTANCE_ID} never registered with Systems Manager after ~3-4 minutes."
   echo "==> DIAGNOSTIC: instance status checks"
   aws ec2 describe-instance-status --region "$REGION" --instance-ids "$INSTANCE_ID" --include-all-instances 2>&1 || echo "describe-instance-status failed"
   echo "==> DIAGNOSTIC: instance console output (last 300 lines)"
