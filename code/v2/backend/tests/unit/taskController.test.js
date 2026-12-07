@@ -70,9 +70,19 @@ describe('taskController.listTasks', () => {
 
     await taskController.listTasks(req, res, next);
 
-    expect(taskDataAccess.findAllByOwner).toHaveBeenCalledWith('u1');
+    expect(taskDataAccess.findAllByOwner).toHaveBeenCalledWith('u1', 'u1');
     expect(res.status).toHaveBeenCalledWith(200);
     expect(res.json).toHaveBeenCalledWith({ tasks: [] });
+  });
+
+  it('passes the caller id so tasks include myRating (US-12)', async () => {
+    taskDataAccess.findAllByOwner.mockResolvedValue([{ id: 't1', ownerId: 'u1', myRating: 4 }]);
+    const req = { user: { id: 'u1' } };
+    const res = mockRes();
+
+    await taskController.listTasks(req, res, jest.fn());
+
+    expect(res.json).toHaveBeenCalledWith({ tasks: [{ id: 't1', ownerId: 'u1', myRating: 4 }] });
   });
 });
 
