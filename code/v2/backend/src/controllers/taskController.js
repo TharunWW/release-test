@@ -65,11 +65,11 @@ async function createTask(req, res, next) {
 }
 
 /**
- * GET /api/tasks (US-04).
+ * GET /api/tasks (US-04). Each task includes the caller's own `myRating` (US-12).
  */
 async function listTasks(req, res, next) {
   try {
-    const tasks = await taskDataAccess.findAllByOwner(req.user.id);
+    const tasks = await taskDataAccess.findAllByOwner(req.user.id, req.user.id);
     return res.status(200).json({ tasks });
   } catch (err) {
     return next(err);
@@ -99,7 +99,7 @@ async function updateTask(req, res, next) {
 }
 
 /**
- * DELETE /api/tasks/:id (US-06, BR-08).
+ * DELETE /api/tasks/:id (US-06, BR-08). Related feedback is removed by DB cascade.
  */
 async function deleteTask(req, res, next) {
   try {
