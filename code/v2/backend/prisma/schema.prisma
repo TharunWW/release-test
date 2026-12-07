@@ -1,0 +1,42 @@
+// Prisma schema — Task Manager Backend API
+// Reflects domain-entities.md: User (1) --< Task (many), cascade delete on owner removal (BR-13).
+// NOTE: email uniqueness is case-insensitive per BR-01 — enforced at the application layer by
+// always normalizing email to lowercase before writing/reading (see userDataAccess.js), since
+// Postgres's default collation on a plain @unique text column is case-sensitive.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  user
+  admin
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(user)
+  createdAt    DateTime @default(now())
+
+  tasks Task[]
+}
+
+model Task {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  ownerId     String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
+}
