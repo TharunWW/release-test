@@ -1,8 +1,10 @@
 jest.mock('../../src/dataAccess/userDataAccess');
 jest.mock('../../src/dataAccess/taskDataAccess');
+jest.mock('../../src/dataAccess/feedbackDataAccess');
 
 const userDataAccess = require('../../src/dataAccess/userDataAccess');
 const taskDataAccess = require('../../src/dataAccess/taskDataAccess');
+const feedbackDataAccess = require('../../src/dataAccess/feedbackDataAccess');
 const adminController = require('../../src/controllers/adminController');
 
 function mockRes() {
@@ -29,17 +31,56 @@ describe('adminController.listUsers', () => {
 });
 
 describe('adminController.listAllTasks', () => {
-  it('returns all tasks joined with owner email', async () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('returns all tasks joined with owner email, passing the caller id for myRating', async () => {
     taskDataAccess.findAllWithOwner.mockResolvedValue([
-      { id: 't1', title: 'T', ownerId: 'u1', ownerEmail: 'a@test.com' },
+      { id: 't1', title: 'T', ownerId: 'u1', ownerEmail: 'a@test.com', myRating: null },
     ]);
-    const req = {};
+    const req = { user: { id: 'admin1', role: 'admin' } };
     const res = mockRes();
     const next = jest.fn();
 
     await adminController.listAllTasks(req, res, next);
 
+    expect(taskDataAccess.findAllWithOwner).toHaveBeenCalledWith('admin1');
     expect(res.status).toHaveBeenCalledWith(200);
+  });
+});
+
+describe('adminController.listAllFeedback', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('returns all feedback entries (US-13)', async () => {
+    const rows = [
+      { id: 'f1', taskId: 't1', taskTitle: 'T', userId: 'u1', userEmail: 'a@test.com', rating: 5 },
+    ];
+    feedbackDataAccess.findAllWithDetails.mockResolvedValue(rows);
+    const res = mockRes();
+
+    await adminController.listAllFeedback({}, res, jest.fn());
+
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.json).toHaveBeenCalledWith({ feedback: rows });
+  });
+
+  it('returns an empty list when there is no feedback', async () => {
+    feedbackDataAccess.findAllWithDetails.mockResolvedValue([]);
+    const res = mockRes();
+
+    await adminController.listAllFeedback({}, res, jest.fn());
+
+    expect(res.json).toHaveBeenCalledWith({ feedback: [] });
+  });
+
+  it('forwards data access errors to next', async () => {
+    const boom = new Error('db down');
+    feedbackDataAccess.findAllWithDetails.mockRejectedValue(boom);
+    const next = jest.fn();
+
+    await adminController.listAllFeedback({}, mockRes(), next);
+
+    expect(next).toHaveBeenCalledWith(boom);
   });
 });
 
@@ -121,7 +162,7 @@ describe('adminController.deleteUser', () => {
     expect(userDataAccess.deleteById).not.toHaveBeenCalled();
   });
 
-  it('deletes a non-admin user and returns 204 (cascades tasks, BR-13)', async () => {
+  it('deletes a non-admin user and returns 204 (cascades tasks and feedback, BR-13)', async () => {
     userDataAccess.findById.mockResolvedValue({ id: 'u1', role: 'user' });
     userDataAccess.deleteById.mockResolvedValue();
     const req = { params: { id: 'u1' } };
