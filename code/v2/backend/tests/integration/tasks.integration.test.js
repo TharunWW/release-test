@@ -28,7 +28,7 @@ describe('Tasks API (integration)', () => {
       .set('Authorization', authHeaderFor('u1'));
 
     expect(res.status).toBe(200);
-    expect(taskDataAccess.findAllByOwner).toHaveBeenCalledWith('u1');
+    expect(taskDataAccess.findAllByOwner).toHaveBeenCalledWith('u1', 'u1');
   });
 
   it('PUT /api/tasks/:id returns 403 when the caller does not own the task (BR-08)', async () => {
