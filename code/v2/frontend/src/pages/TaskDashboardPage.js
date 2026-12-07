@@ -67,7 +67,7 @@ export default function TaskDashboardPage() {
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6">
       <div>
         <h1 className="text-2xl text-neutral-900">My Tasks</h1>
-        <p className="mt-1 text-sm text-neutral-500">Create, edit, and track your own tasks.</p>
+        <p className="mt-1 text-sm text-neutral-500">Create, edit, rate, and track your own tasks.</p>
       </div>
 
       <ErrorBanner message={error} />
@@ -89,7 +89,11 @@ export default function TaskDashboardPage() {
       <ConfirmDialog
         open={Boolean(pendingDelete)}
         title="Delete task?"
-        message={pendingDelete ? `This will permanently delete "${pendingDelete.title}".` : ''}
+        message={
+          pendingDelete
+            ? `This will permanently delete "${pendingDelete.title}" and any feedback on it.`
+            : ''
+        }
         confirmLabel="Delete"
         onConfirm={confirmDelete}
         onCancel={() => setPendingDelete(null)}
