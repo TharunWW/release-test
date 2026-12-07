@@ -57,7 +57,11 @@ export default function UserList({ users, currentUserId, onChangeRole, onDeleteU
       <ConfirmDialog
         open={Boolean(pendingDelete)}
         title="Delete user?"
-        message={pendingDelete ? `This will permanently delete "${pendingDelete.email}" and all of their tasks.` : ''}
+        message={
+          pendingDelete
+            ? `This will permanently delete "${pendingDelete.email}", all of their tasks, and all feedback they wrote or received.`
+            : ''
+        }
         confirmLabel="Delete"
         onConfirm={() => {
           onDeleteUser(pendingDelete);
