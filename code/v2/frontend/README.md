@@ -7,14 +7,22 @@ styled with Tailwind CSS.
 
 - Register / Login forms (US-01, US-02) with inline validation and backend error surfacing
 - My Tasks dashboard: create, edit, delete, and view your own tasks (US-03–US-06)
-- Admin Panel (visible only to `admin`-role users): view all users, view all tasks with
-  their owner, change a user's role, delete a user (US-07–US-10)
+- **Task rating (v2, US-11, US-12):** every task shows a five-star control. Click a star to
+  save your 1–5 rating, click another to change it. Tasks with no rating show "Not rated yet".
+  The new value shows immediately and reverts with an inline error if the save fails.
+- Admin Panel (visible only to `admin`-role users) with three tabs (US-07–US-10, US-13):
+  - **Users:** view all users, change a role, delete a user
+  - **All Tasks:** view all tasks with their owner; admins can rate any task
+  - **Feedback (v2):** read-only table of task, user, rating and date, with a
+    "No feedback yet" empty state. No filters and no delete action.
+- Delete confirmations for tasks and users mention that related feedback is removed too
 - Designed loading, empty, and error states throughout
 
 ## Prerequisites
 
 - Node.js 18+
-- The Backend API running and reachable (see `../backend/README.md`)
+- The Backend API (version 2) running and reachable (see `../backend/README.md`). Apply its
+  migration for the new `Feedback` table and deploy the backend before this frontend.
 
 ## Setup
 
@@ -60,6 +68,14 @@ Outputs a static, deployable bundle to `build/`.
 | `/` | `TaskDashboardPage` | Authenticated |
 | `/admin` | `AdminPanelPage` | Authenticated + `admin` role |
 
+## Backend endpoints used for feedback
+
+| Call | Purpose |
+|---|---|
+| `PUT /api/tasks/:taskId/feedback` `{ rating }` | Save or change your rating |
+| `GET /api/admin/feedback` | Admin read-only feedback list |
+| `myRating` on task list items | Your own rating, or null |
+
 ## Project Structure
 
 ```
@@ -70,8 +86,8 @@ src/
     routing/               ProtectedRoute, RoleGuard
     layout/                NavBar
     common/                Spinner, EmptyState, ErrorBanner, ConfirmDialog
-    tasks/                 TaskForm, TaskList, TaskItem
-    admin/                 UserList, AllTasksList
+    tasks/                 TaskForm, TaskList, TaskItem, RatingControl
+    admin/                 UserList, AllTasksList, AllFeedbackList
   pages/                   LoginPage, RegisterPage, TaskDashboardPage, AdminPanelPage
   App.js                   router + route guards
   index.js                 React root
