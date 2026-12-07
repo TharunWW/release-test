@@ -282,18 +282,25 @@ resource "aws_instance" "backend" {
   vpc_security_group_ids = [aws_security_group.backend.id]
   iam_instance_profile   = aws_iam_instance_profile.backend.name
 
+  # user_data only runs on first boot, so a change must replace the instance.
+  user_data_replace_on_change = true
+
   # The instance must wait for the SSM-core policy attachment so the SSM Agent's
   # first registration succeeds, and for the route table association so it has
   # outbound internet access at boot.
   depends_on = [
     aws_route_table_association.public_a,
     aws_iam_role_policy_attachment.ssm,
+    aws_iam_role_policy.backend_secrets,
   ]
 
   user_data = <<-EOT
     #!/bin/bash
     set -euo pipefail
-    dnf install -y nodejs npm awscli jq 2>/dev/null || yum install -y nodejs npm awscli jq
+    dnf install -y nodejs npm awscli jq amazon-ssm-agent 2>/dev/null || yum install -y nodejs npm awscli jq amazon-ssm-agent
+    # Make sure the Systems Manager agent is running so the deploy can reach this instance.
+    systemctl enable amazon-ssm-agent
+    systemctl restart amazon-ssm-agent
     mkdir -p /opt/app
     DB_PASSWORD=$(aws secretsmanager get-secret-value --region ${var.region} --secret-id ${aws_secretsmanager_secret.db_password.arn} --query SecretString --output text)
     JWT_SECRET=$(aws secretsmanager get-secret-value --region ${var.region} --secret-id ${aws_secretsmanager_secret.jwt_secret.arn} --query SecretString --output text)
