@@ -13,22 +13,24 @@
 ---
 
 ## Step 1: Foundation — schema and data access
-- [ ] `code/v2/backend/prisma/schema.prisma` — MODIFY: add `Feedback` model (id, taskId, userId, rating Int, createdAt, updatedAt; `@@unique([taskId, userId])`, `@@index([userId])`; both relations `onDelete: Cascade`) and back-relations on `User` and `Task`
-- [ ] `code/v2/backend/src/dataAccess/feedbackDataAccess.js` — NEW: `upsert`, `findByTaskAndUser`, `findAllWithDetails`
-- [ ] `code/v2/backend/src/dataAccess/taskDataAccess.js` — MODIFY: `findAllByOwner(ownerId, callerId)` and `findAllWithOwner(callerId)` attach `myRating`
-- [ ] `code/v2/backend/tests/unit/feedbackDataAccess.test.js` — NEW
+- [x] `code/v2/backend/prisma/schema.prisma` — MODIFY: add `Feedback` model (id, taskId, userId, rating Int, createdAt, updatedAt; `@@unique([taskId, userId])`, `@@index([userId])`; both relations `onDelete: Cascade`) and back-relations on `User` and `Task`
+- [x] `code/v2/backend/src/dataAccess/feedbackDataAccess.js` — NEW: `upsert`, `findByTaskAndUser`, `findAllWithDetails`
+- [x] `code/v2/backend/src/dataAccess/taskDataAccess.js` — MODIFY: `findAllByOwner(ownerId, callerId)` and `findAllWithOwner(callerId)` attach `myRating`
+- [x] `code/v2/backend/tests/unit/feedbackDataAccess.test.js` — NEW
 
 ## Step 2: Business logic and API
-- [ ] `code/v2/backend/src/controllers/feedbackController.js` — NEW: `submitFeedback`, `getMyFeedback` (BR-16, BR-17)
-- [ ] `code/v2/backend/src/controllers/taskController.js` — MODIFY: pass caller id to `findAllByOwner`
-- [ ] `code/v2/backend/src/controllers/adminController.js` — MODIFY: `listAllFeedback`; pass caller id to `findAllWithOwner`
-- [ ] `code/v2/backend/src/routes/feedbackRoutes.js` — NEW: the two task feedback routes (auth-protected)
-- [ ] `code/v2/backend/src/routes/adminRoutes.js` — MODIFY: add `GET /feedback`
-- [ ] `code/v2/backend/src/app.js` — MODIFY: mount feedback routes
-- [ ] `code/v2/backend/tests/unit/feedbackController.test.js` — NEW
-- [ ] `code/v2/backend/tests/unit/taskController.test.js` — MODIFY (new call signature)
-- [ ] `code/v2/backend/tests/unit/adminController.test.js` — MODIFY (listAllFeedback, new call signature)
-- [ ] `code/v2/backend/tests/integration/feedback.integration.test.js` — NEW
+- [x] `code/v2/backend/src/controllers/feedbackController.js` — NEW: `submitFeedback`, `getMyFeedback` (BR-16, BR-17)
+- [x] `code/v2/backend/src/controllers/taskController.js` — MODIFY: pass caller id to `findAllByOwner`
+- [x] `code/v2/backend/src/controllers/adminController.js` — MODIFY: `listAllFeedback`; pass caller id to `findAllWithOwner`
+- [x] `code/v2/backend/src/routes/feedbackRoutes.js` — NEW: the two task feedback routes (auth-protected)
+- [x] `code/v2/backend/src/routes/adminRoutes.js` — MODIFY: add `GET /feedback`
+- [x] `code/v2/backend/src/app.js` — MODIFY: mount feedback routes
+- [x] `code/v2/backend/tests/unit/feedbackController.test.js` — NEW
+- [x] `code/v2/backend/tests/unit/taskController.test.js` — MODIFY (new call signature)
+- [x] `code/v2/backend/tests/unit/adminController.test.js` — MODIFY (listAllFeedback, new call signature)
+- [x] `code/v2/backend/tests/integration/feedback.integration.test.js` — NEW
+
+Additional file touched (missing from the original step list, already in the map's spirit): `code/v2/backend/tests/integration/tasks.integration.test.js` — MODIFY (new `findAllByOwner(u1, u1)` call signature).
 
 ## Step 3: Documentation
 - [ ] `code/v2/backend/README.md` — MODIFY: feedback endpoints and schema sync note
@@ -54,7 +56,8 @@
 | code/v2/backend/tests/unit/taskController.test.js | US-04: View My Tasks; US-12: View and Edit My Feedback (FR-4.4) |
 | code/v2/backend/tests/unit/adminController.test.js | US-08: View All Tasks; US-13: View All Feedback (FR-4.3, 4.4) |
 | code/v2/backend/tests/integration/feedback.integration.test.js | US-11: Rate a Task (FR-4.4); US-12: View and Edit My Feedback (FR-4.4); US-13: View All Feedback (FR-4.3, 4.4) |
+| code/v2/backend/tests/integration/tasks.integration.test.js | US-04: View My Tasks; US-12: View and Edit My Feedback (FR-4.4) |
 | code/v2/backend/README.md | US-11: Rate a Task (FR-4.4); US-12: View and Edit My Feedback (FR-4.4); US-13: View All Feedback (FR-4.3, 4.4) |
 | artifacts/build/backend-api/docs/api-reference-2.md | US-11: Rate a Task (FR-4.4); US-12: View and Edit My Feedback (FR-4.4); US-13: View All Feedback (FR-4.3, 4.4) |
 
-**Self-check**: 16 planned files == 16 map rows. ✅
+**Self-check**: 17 planned files == 17 map rows. ✅
