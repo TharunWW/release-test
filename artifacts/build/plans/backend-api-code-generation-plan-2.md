@@ -33,8 +33,8 @@
 Additional file touched (missing from the original step list, already in the map's spirit): `code/v2/backend/tests/integration/tasks.integration.test.js` — MODIFY (new `findAllByOwner(u1, u1)` call signature).
 
 ## Step 3: Documentation
-- [ ] `code/v2/backend/README.md` — MODIFY: feedback endpoints and schema sync note
-- [ ] `artifacts/build/backend-api/docs/api-reference-2.md` — NEW: full API reference incl. feedback
+- [x] `code/v2/backend/README.md` — MODIFY: feedback endpoints and schema sync note
+- [x] `artifacts/build/backend-api/docs/api-reference-2.md` — NEW: full API reference incl. feedback
 
 ---
 
