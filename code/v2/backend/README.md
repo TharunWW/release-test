@@ -7,7 +7,10 @@ Node.js + Express REST API backing the Task Manager web app, using Prisma ORM ov
 - Email + password registration/login (bcrypt-hashed passwords, JWT auth, 1-hour token expiry)
 - Role-based access control: `user` and `admin`
 - Users can create, edit, delete and view only their own tasks
+- Users can rate a task from 1 to 5 stars (one rating per user per task; submitting again edits it) and read back their own rating
 - Admins can view all users and all tasks, change a user's role, and delete users
+- Admins can view all feedback (read-only: task, user, rating, date)
+- Deleting a task or a user also removes the related feedback (database cascade)
 - A "zero-admin safeguard" prevents the last remaining admin from being demoted or deleted
 - A seeded admin account (`admin@test.com`) is created automatically on first startup if no admin exists
 
@@ -43,6 +46,8 @@ Node.js + Express REST API backing the Task Manager web app, using Prisma ORM ov
    ```
    (During local development, `npm run prisma:migrate:dev` can be used instead.)
 
+   **Version 2 schema note:** version 2 adds a `Feedback` table (task, user, rating 1–5, timestamps; unique per task and user; both foreign keys cascade on delete). Re-run the schema sync/migration step above before starting the server, otherwise feedback endpoints and `myRating` in task lists will fail. The change is additive; existing `User` and `Task` data is untouched. Deploy this backend before publishing the version 2 frontend.
+
 4. Start the server:
    ```bash
    npm start
@@ -59,14 +64,16 @@ Runs all unit tests and integration tests (Jest + Supertest).
 
 ## API Overview
 
-See [`../../artifacts/build/backend-api/docs/api-reference.md`](../../artifacts/build/backend-api/docs/api-reference.md) for the full endpoint reference.
+See [`../../artifacts/build/backend-api/docs/api-reference-2.md`](../../artifacts/build/backend-api/docs/api-reference-2.md) for the full endpoint reference.
 
 Base routes (mounted in `src/app.js`):
 - `GET /health` — **not** under `/api`
 - `POST /api/auth/register`, `POST /api/auth/login`
-- `GET/POST /api/tasks`, `PUT/DELETE /api/tasks/:id` (owner-scoped, auth required)
+- `GET/POST /api/tasks`, `PUT/DELETE /api/tasks/:id` (owner-scoped, auth required; list responses include `myRating`)
+- `PUT/GET /api/tasks/:taskId/feedback` (auth required; task owner or admin)
 - `GET /api/admin/users`, `PATCH /api/admin/users/:id/role`, `DELETE /api/admin/users/:id`
 - `GET /api/admin/tasks`
+- `GET /api/admin/feedback`
 
 All admin routes require both a valid token and `role: "admin"`.
 
@@ -77,15 +84,15 @@ src/
   config/        env/config loading
   db/             Prisma client singleton
   utils/          password hashing, JWT token service
-  dataAccess/     Prisma queries (users, tasks)
+  dataAccess/     Prisma queries (users, tasks, feedback)
   middleware/     auth, role-gating, error handling
-  controllers/    auth, task, admin request handlers
+  controllers/    auth, task, feedback, admin request handlers
   routes/         Express routers
   seed/           admin account seeding
   app.js          Express app assembly
   index.js        entrypoint (seed + listen)
 prisma/
-  schema.prisma   User/Task models
+  schema.prisma   User/Task/Feedback models
 tests/
   unit/           unit tests (mocked dependencies)
   integration/    Supertest end-to-end route tests
