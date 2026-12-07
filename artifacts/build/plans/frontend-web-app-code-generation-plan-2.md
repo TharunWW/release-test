@@ -13,10 +13,11 @@
 ---
 
 ## Step 1: Rating control and task wiring (US-11, US-12)
-- [ ] `code/v2/frontend/src/components/tasks/RatingControl.js` — NEW: five-star input, "Not rated yet" state, optimistic update with revert + inline error, calls `PUT /api/tasks/:taskId/feedback`
-- [ ] `code/v2/frontend/src/components/tasks/TaskItem.js` — MODIFY: render `RatingControl` with `task.myRating`; delete-confirm text mentions feedback
-- [ ] `code/v2/frontend/tests/RatingControl.test.js` — NEW
-- [ ] `code/v2/frontend/tests/TaskDashboardPage.test.js` — MODIFY only if needed for the new control
+- [x] `code/v2/frontend/src/components/tasks/RatingControl.js` — NEW: five-star input, "Not rated yet" state, optimistic update with revert + inline error, calls `PUT /api/tasks/:taskId/feedback`
+- [x] `code/v2/frontend/src/components/tasks/TaskItem.js` — MODIFY: render `RatingControl` with `task.myRating`
+- [x] `code/v2/frontend/src/pages/TaskDashboardPage.js` — MODIFY (added during generation: the delete-confirm text lives here, not in TaskItem): confirmation mentions feedback removal
+- [x] `code/v2/frontend/tests/RatingControl.test.js` — NEW
+- [x] `code/v2/frontend/tests/TaskDashboardPage.test.js` — reviewed, no change needed (existing assertions still hold)
 
 ## Step 2: Admin feedback view (US-13)
 - [ ] `code/v2/frontend/src/components/admin/AllFeedbackList.js` — NEW: read-only table (task, user, rating, date), spinner, error, "No feedback yet" empty state; calls `GET /api/admin/feedback`
@@ -37,7 +38,8 @@
 | File path | User stories |
 |-----------|--------------|
 | code/v2/frontend/src/components/tasks/RatingControl.js | US-11: Rate a Task (FR-4.4); US-12: View and Edit My Feedback (FR-4.4) |
-| code/v2/frontend/src/components/tasks/TaskItem.js | US-06: Delete My Task; US-11: Rate a Task (FR-4.4); US-12: View and Edit My Feedback (FR-4.4) |
+| code/v2/frontend/src/components/tasks/TaskItem.js | US-11: Rate a Task (FR-4.4); US-12: View and Edit My Feedback (FR-4.4) |
+| code/v2/frontend/src/pages/TaskDashboardPage.js | US-06: Delete My Task; US-11: Rate a Task (FR-4.4) |
 | code/v2/frontend/tests/RatingControl.test.js | US-11: Rate a Task (FR-4.4); US-12: View and Edit My Feedback (FR-4.4) |
 | code/v2/frontend/tests/TaskDashboardPage.test.js | US-11: Rate a Task (FR-4.4); US-12: View and Edit My Feedback (FR-4.4) |
 | code/v2/frontend/src/components/admin/AllFeedbackList.js | US-13: View All Feedback (FR-4.3, 4.4) |
@@ -49,4 +51,4 @@
 | code/v2/frontend/README.md | US-11: Rate a Task (FR-4.4); US-12: View and Edit My Feedback (FR-4.4); US-13: View All Feedback (FR-4.3, 4.4) |
 | artifacts/build/frontend-web-app/docs/ui-overview-2.md | US-11: Rate a Task (FR-4.4); US-12: View and Edit My Feedback (FR-4.4); US-13: View All Feedback (FR-4.3, 4.4) |
 
-**Self-check**: 12 planned files == 12 map rows. ✅
+**Self-check**: 13 planned files == 13 map rows. ✅
