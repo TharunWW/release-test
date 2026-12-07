@@ -43,70 +43,70 @@ jobs:
         with:
           node-version: '20'
 
-      # ---------------- Backend API (code/backend) ----------------
+      # ---------------- Backend API (code/v2/backend) ----------------
 
       - name: Backend - install dependencies
-        working-directory: code/backend
+        working-directory: code/v2/backend
         run: npm install
 
       - name: Backend - install CI-only test reporter (not committed to package.json)
-        working-directory: code/backend
+        working-directory: code/v2/backend
         run: npm install --no-save jest-junit
 
       - name: Backend - syntax check (compile gate)
-        working-directory: code/backend
+        working-directory: code/v2/backend
         run: find src -name "*.js" -exec node --check {} \;
 
       - name: Backend - prisma generate
-        working-directory: code/backend
+        working-directory: code/v2/backend
         run: npm run prisma:generate
 
-      - name: Backend - sync schema to test database
-        working-directory: code/backend
+      - name: Backend - sync schema (incl. Feedback table) to test database
+        working-directory: code/v2/backend
         run: npx prisma db push --accept-data-loss
 
       - name: Backend - run unit + integration tests with coverage
-        working-directory: code/backend
+        working-directory: code/v2/backend
         env:
           JEST_JUNIT_OUTPUT_DIR: ${{ github.workspace }}/artifacts/verify
-          JEST_JUNIT_OUTPUT_NAME: test-results-backend.xml
+          JEST_JUNIT_OUTPUT_NAME: test-results-backend-2.xml
         run: |
-          mkdir -p ${{ github.workspace }}/artifacts/verify/coverage/backend
+          mkdir -p ${{ github.workspace }}/artifacts/verify/coverage-2/backend
           npm test -- --coverage \
-            --coverageDirectory=${{ github.workspace }}/artifacts/verify/coverage/backend \
+            --coverageDirectory=${{ github.workspace }}/artifacts/verify/coverage-2/backend \
             --coverageReporters=json --coverageReporters=json-summary --coverageReporters=lcov --coverageReporters=text-summary \
             --reporters=default --reporters=jest-junit
 
-      # ---------------- Frontend Web App (code/frontend) ----------------
+      # ---------------- Frontend Web App (code/v2/frontend) ----------------
 
       - name: Frontend - install dependencies
-        working-directory: code/frontend
+        working-directory: code/v2/frontend
         run: npm install
 
       - name: Frontend - install CI-only test reporter (not committed to package.json)
-        working-directory: code/frontend
+        working-directory: code/v2/frontend
         run: npm install --no-save jest-junit
 
       - name: Frontend - production build (compile gate)
-        working-directory: code/frontend
+        working-directory: code/v2/frontend
         run: npm run build
 
       - name: Frontend - run unit tests with coverage
-        working-directory: code/frontend
+        working-directory: code/v2/frontend
         env:
           CI: 'true'
           JEST_JUNIT_OUTPUT_DIR: ${{ github.workspace }}/artifacts/verify
-          JEST_JUNIT_OUTPUT_NAME: test-results-frontend.xml
+          JEST_JUNIT_OUTPUT_NAME: test-results-frontend-2.xml
         run: |
-          mkdir -p ${{ github.workspace }}/artifacts/verify/coverage/frontend
+          mkdir -p ${{ github.workspace }}/artifacts/verify/coverage-2/frontend
           npm test -- --coverage --watchAll=false \
-            --coverageDirectory=${{ github.workspace }}/artifacts/verify/coverage/frontend \
+            --coverageDirectory=${{ github.workspace }}/artifacts/verify/coverage-2/frontend \
             --coverageReporters=json --coverageReporters=json-summary --coverageReporters=lcov --coverageReporters=text-summary \
             --reporters=default --reporters=jest-junit
 
       # ---------------- Publish results ----------------
 
-      - name: Merge JUnit results into a single test-results.xml
+      - name: Merge JUnit results into a single test-results-2.xml
         if: ${{ !cancelled() }}
         run: |
           python3 - <<'PY'
@@ -114,7 +114,7 @@ jobs:
           import os
 
           base = os.path.join(os.environ["GITHUB_WORKSPACE"], "artifacts", "verify")
-          files = ["test-results-backend.xml", "test-results-frontend.xml"]
+          files = ["test-results-backend-2.xml", "test-results-frontend-2.xml"]
           root = ET.Element("testsuites")
           for f in files:
               path = os.path.join(base, f)
@@ -125,7 +125,7 @@ jobs:
               suites = [r] if r.tag == "testsuite" else list(r)
               for s in suites:
                   root.append(s)
-          ET.ElementTree(root).write(os.path.join(base, "test-results.xml"))
+          ET.ElementTree(root).write(os.path.join(base, "test-results-2.xml"))
           PY
 
       - name: Commit coverage and test-result artifacts back to branch
