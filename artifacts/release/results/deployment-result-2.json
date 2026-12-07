@@ -1,0 +1,7 @@
+{
+  "app_url": "http://task-manager-fe-8695a-q6jrcu.s3-website-us-east-1.amazonaws.com",
+  "health_check_url": "http://ec2-54-227-106-67.compute-1.amazonaws.com/health",
+  "http_code": "200",
+  "healthy": true,
+  "checked_at": "2026-12-07T10:49:40Z"
+}
