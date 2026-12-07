@@ -2,12 +2,13 @@
 set -euo pipefail
 
 # ---------------------------------------------------------------------------
-# Deploys the Task Manager:
+# Deploys the Task Manager (requirement version 2 - with per-task feedback):
 #   - Backend API  -> EC2 instance (no SSH; shipped via S3 + Systems Manager)
 #   - Frontend App -> S3 static website bucket
 #
-# Idempotent: every pipeline run re-packages the current code/ and redeploys
-# it. Never modifies the checkout; stages copies in temp dirs instead.
+# Builds from code/v2/ (version 2 code). Idempotent: every pipeline run
+# re-packages the current code and redeploys it. Never modifies the checkout;
+# stages copies in temp dirs instead.
 # ---------------------------------------------------------------------------
 
 WORKSPACE="${AIDLC_WORKSPACE:-$(pwd)}"
@@ -18,16 +19,16 @@ FRONTEND_BUCKET="${TF_OUT_FRONTEND_BUCKET_NAME:?TF_OUT_FRONTEND_BUCKET_NAME not 
 BACKEND_URL="${TF_OUT_BACKEND_URL:?TF_OUT_BACKEND_URL not set}"
 
 GIT_SHA="$(git -C "$WORKSPACE" rev-parse --short HEAD)"
-echo "==> Deploying commit ${GIT_SHA}"
+echo "==> Deploying commit ${GIT_SHA} (version 2 code from code/v2)"
 
 # ---------------------------------------------------------------------------
-# Step 1: Backend — package code/backend (no node_modules / .env / tests) and
-# ship it to the instance through S3 + Systems Manager Run Command.
+# Step 1: Backend - package code/v2/backend (no node_modules / .env / tests)
+# and ship it to the instance through S3 + Systems Manager Run Command.
 # ---------------------------------------------------------------------------
 
 BACKEND_STAGE="$(mktemp -d)"
 echo "==> Staging backend code at ${BACKEND_STAGE}"
-cp -r "$WORKSPACE/code/backend/." "$BACKEND_STAGE/"
+cp -r "$WORKSPACE/code/v2/backend/." "$BACKEND_STAGE/"
 rm -rf "$BACKEND_STAGE/node_modules" "$BACKEND_STAGE/.env" "$BACKEND_STAGE/tests" "$BACKEND_STAGE/coverage"
 
 BUNDLE_DIR="$(mktemp -d)"
@@ -51,8 +52,8 @@ cd /opt/app
 npm ci --omit=dev
 npx prisma generate
 # No committed migration history for this schema -> db push syncs the schema
-# directly (safe here: first run has no tables yet, later runs are no-ops
-# unless the schema itself changed).
+# directly. In version 2 this adds the Feedback table (additive; existing
+# User and Task data is untouched).
 npx prisma db push --accept-data-loss --skip-generate
 systemctl restart task-manager-backend
 echo "Waiting for the service to come up..."
@@ -73,20 +74,8 @@ EOF
 
 aws s3 cp "$REMOTE_SCRIPT" "s3://${DEPLOY_BUCKET}/releases/${GIT_SHA}/remote-deploy.sh" --region "$REGION" --only-show-errors
 
-# SSM registration wait — narrowed from 90 attempts (15 min) to 20 attempts
-# (~3-4 min including the describe-instance-information round trips).
-#
-# WHY NARROWED (not widened again): this exact instance (i-05fb8dcc3478d6df8)
-# has now failed to register at both 5 minutes AND 15 minutes, across two
-# separate runs, with the IAM role's AmazonSSMManagedInstanceCore attachment
-# already confirmed in place before either attempt — so more waiting is not
-# the fix, and the longer window was actively hiding the real diagnostics:
-# the most recent 15-minute run never reached its own failure/diagnostic
-# branch at all because the pipeline run itself was cancelled externally
-# around the 11-minute mark, before attempt 90 was reached. Shortening the
-# wait to 20 attempts means the diagnostic branch below (console output +
-# instance status + network/role summary) actually executes and gets logged
-# well inside that window, instead of the run being cut off first.
+# Wait for the instance to register with Systems Manager (20 attempts, ~3-4 min);
+# on failure print diagnostics inside the pipeline's time window.
 echo "==> Waiting for instance ${INSTANCE_ID} to register with Systems Manager"
 REGISTERED=false
 for i in $(seq 1 20); do
@@ -141,14 +130,15 @@ if [ "$STATUS" != "Success" ]; then
 fi
 
 # ---------------------------------------------------------------------------
-# Step 2: Frontend — build the React app against the live backend URL (CRA
-# bakes REACT_APP_* vars in at build time), then sync the static build to the
-# S3 website bucket.
+# Step 2: Frontend - build the React app (code/v2/frontend) against the live
+# backend URL (CRA bakes REACT_APP_* vars in at build time), then sync the
+# static build to the S3 website bucket. Runs after the backend is live, as
+# the version 2 frontend needs the feedback endpoints.
 # ---------------------------------------------------------------------------
 
 echo "==> Building frontend against backend URL ${BACKEND_URL}"
 FRONTEND_STAGE="$(mktemp -d)"
-cp -r "$WORKSPACE/code/frontend/." "$FRONTEND_STAGE/"
+cp -r "$WORKSPACE/code/v2/frontend/." "$FRONTEND_STAGE/"
 rm -rf "$FRONTEND_STAGE/node_modules" "$FRONTEND_STAGE/.env" "$FRONTEND_STAGE/build"
 
 (
