@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="jest tests" tests="18" failures="0" errors="0" time="4.914">
+  <testsuite name="AuthContext" errors="0" failures="0" skipped="0" timestamp="2026-12-07T10:10:33" time="1.63" tests="2">
+    <testcase classname="AuthContext starts unauthenticated when no user is stored" name="AuthContext starts unauthenticated when no user is stored" time="0.036">
+    </testcase>
+    <testcase classname="AuthContext stores the user and exposes role after a successful login" name="AuthContext stores the user and exposes role after a successful login" time="0.107">
+    </testcase>
+  </testsuite>
+  <testsuite name="UserList" errors="0" failures="0" skipped="0" timestamp="2026-12-07T10:10:35" time="0.537" tests="3">
+    <testcase classname="UserList renders every user with their role selector (US-07)" name="UserList renders every user with their role selector (US-07)" time="0.034">
+    </testcase>
+    <testcase classname="UserList calls onChangeRole when a role is changed (US-09)" name="UserList calls onChangeRole when a role is changed (US-09)" time="0.107">
+    </testcase>
+    <testcase classname="UserList opens a confirmation dialog before deleting a user (US-10)" name="UserList opens a confirmation dialog before deleting a user (US-10)" time="0.071">
+    </testcase>
+  </testsuite>
+  <testsuite name="RegisterPage" errors="0" failures="0" skipped="0" timestamp="2026-12-07T10:10:33" time="2.344" tests="2">
+    <testcase classname="RegisterPage shows the duplicate-email error from the backend (BR-01)" name="RegisterPage shows the duplicate-email error from the backend (BR-01)" time="0.444">
+    </testcase>
+    <testcase classname="RegisterPage submits credentials to the register endpoint" name="RegisterPage submits credentials to the register endpoint" time="0.255">
+    </testcase>
+  </testsuite>
+  <testsuite name="LoginPage" errors="0" failures="0" skipped="0" timestamp="2026-12-07T10:10:33" time="2.373" tests="2">
+    <testcase classname="LoginPage shows the generic error message on invalid credentials (BR-04)" name="LoginPage shows the generic error message on invalid credentials (BR-04)" time="0.493">
+    </testcase>
+    <testcase classname="LoginPage submits credentials to the login endpoint" name="LoginPage submits credentials to the login endpoint" time="0.251">
+    </testcase>
+  </testsuite>
+  <testsuite name="AdminPanelPage" errors="0" failures="0" skipped="0" timestamp="2026-12-07T10:10:35" time="0.418" tests="1">
+    <testcase classname="AdminPanelPage loads and displays all users (US-07) and all tasks (US-08)" name="AdminPanelPage loads and displays all users (US-07) and all tasks (US-08)" time="0.029">
+    </testcase>
+  </testsuite>
+  <testsuite name="apiClient" errors="0" failures="0" skipped="0" timestamp="2026-12-07T10:10:36" time="0.155" tests="3">
+    <testcase classname="apiClient attaches the Authorization header when a token is stored" name="apiClient attaches the Authorization header when a token is stored" time="0.001">
+    </testcase>
+    <testcase classname="apiClient throws a normalized error with the backend message on failure" name="apiClient throws a normalized error with the backend message on failure" time="0.011">
+    </testcase>
+    <testcase classname="apiClient returns null for 204 No Content responses" name="apiClient returns null for 204 No Content responses" time="0.001">
+    </testcase>
+  </testsuite>
+  <testsuite name="TaskForm" errors="0" failures="0" skipped="0" timestamp="2026-12-07T10:10:36" time="0.597" tests="3">
+    <testcase classname="TaskForm rejects an empty title (required field)" name="TaskForm rejects an empty title (required field)" time="0.059">
+    </testcase>
+    <testcase classname="TaskForm submits trimmed title and description" name="TaskForm submits trimmed title and description" time="0.27">
+    </testcase>
+    <testcase classname="TaskForm pre-fills fields when editing an existing task" name="TaskForm pre-fills fields when editing an existing task" time="0.013">
+    </testcase>
+  </testsuite>
+  <testsuite name="TaskDashboardPage" errors="0" failures="0" skipped="0" timestamp="2026-12-07T10:10:36" time="0.386" tests="2">
+    <testcase classname="TaskDashboardPage shows the designed empty state when the user has no tasks (US-04)" name="TaskDashboardPage shows the designed empty state when the user has no tasks (US-04)" time="0.024">
+    </testcase>
+    <testcase classname="TaskDashboardPage renders the user&apos;s own tasks" name="TaskDashboardPage renders the user&apos;s own tasks" time="0.022">
+    </testcase>
+  </testsuite>
+</testsuites>
