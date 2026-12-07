@@ -12,12 +12,12 @@
   "backend_instance_id": {
     "sensitive": false,
     "type": "string",
-    "value": "i-0288c58306acddd11"
+    "value": "i-046895a2e5faa7ea3"
   },
   "backend_url": {
     "sensitive": false,
     "type": "string",
-    "value": "http://ec2-100-53-193-209.compute-1.amazonaws.com"
+    "value": "http://ec2-54-227-106-67.compute-1.amazonaws.com"
   },
   "db_password_secret_name": {
     "sensitive": false,
@@ -37,7 +37,7 @@
   "health_check_url": {
     "sensitive": false,
     "type": "string",
-    "value": "http://ec2-100-53-193-209.compute-1.amazonaws.com/health"
+    "value": "http://ec2-54-227-106-67.compute-1.amazonaws.com/health"
   },
   "jwt_secret_name": {
     "sensitive": false,
