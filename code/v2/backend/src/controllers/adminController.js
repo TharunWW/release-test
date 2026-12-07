@@ -1,5 +1,6 @@
 const userDataAccess = require('../dataAccess/userDataAccess');
 const taskDataAccess = require('../dataAccess/taskDataAccess');
+const feedbackDataAccess = require('../dataAccess/feedbackDataAccess');
 
 const VALID_ROLES = ['user', 'admin'];
 
@@ -20,12 +21,25 @@ async function listUsers(req, res, next) {
 }
 
 /**
- * GET /api/admin/tasks (US-08).
+ * GET /api/admin/tasks (US-08). Each task includes the caller's own `myRating`.
  */
 async function listAllTasks(req, res, next) {
   try {
-    const tasks = await taskDataAccess.findAllWithOwner();
+    const callerId = req.user && req.user.id;
+    const tasks = await taskDataAccess.findAllWithOwner(callerId);
     return res.status(200).json({ tasks });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+/**
+ * GET /api/admin/feedback (US-13). Read-only, newest first.
+ */
+async function listAllFeedback(req, res, next) {
+  try {
+    const feedback = await feedbackDataAccess.findAllWithDetails();
+    return res.status(200).json({ feedback });
   } catch (err) {
     return next(err);
   }
@@ -88,11 +102,12 @@ async function deleteUser(req, res, next) {
       }
     }
 
-    await userDataAccess.deleteById(req.params.id); // cascades owned tasks (BR-13)
+    // Cascades owned tasks (BR-13) and related feedback (written and received) at DB level.
+    await userDataAccess.deleteById(req.params.id);
     return res.status(204).send();
   } catch (err) {
     return next(err);
   }
 }
 
-module.exports = { listUsers, listAllTasks, changeUserRole, deleteUser };
+module.exports = { listUsers, listAllTasks, listAllFeedback, changeUserRole, deleteUser };
