@@ -20,12 +20,12 @@
 - [x] `code/v2/frontend/tests/TaskDashboardPage.test.js` — reviewed, no change needed (existing assertions still hold)
 
 ## Step 2: Admin feedback view (US-13)
-- [ ] `code/v2/frontend/src/components/admin/AllFeedbackList.js` — NEW: read-only table (task, user, rating, date), spinner, error, "No feedback yet" empty state; calls `GET /api/admin/feedback`
-- [ ] `code/v2/frontend/src/pages/AdminPanelPage.js` — MODIFY: Users / All Tasks / Feedback tabs; reload lists after cascade deletes
-- [ ] `code/v2/frontend/src/components/admin/UserList.js` — MODIFY: delete-user confirmation mentions feedback removal
-- [ ] `code/v2/frontend/src/components/admin/AllTasksList.js` — MODIFY: show the admin's own `RatingControl`
-- [ ] `code/v2/frontend/tests/AllFeedbackList.test.js` — NEW
-- [ ] `code/v2/frontend/tests/AdminPanelPage.test.js` — MODIFY (tabs)
+- [x] `code/v2/frontend/src/components/admin/AllFeedbackList.js` — NEW: read-only table (task, user, rating, date), spinner, error, "No feedback yet" empty state; calls `GET /api/admin/feedback`
+- [x] `code/v2/frontend/src/pages/AdminPanelPage.js` — MODIFY: Users / All Tasks / Feedback tabs; reload lists after cascade deletes
+- [x] `code/v2/frontend/src/components/admin/UserList.js` — MODIFY: delete-user confirmation mentions feedback removal
+- [x] `code/v2/frontend/src/components/admin/AllTasksList.js` — MODIFY: show the admin's own `RatingControl`
+- [x] `code/v2/frontend/tests/AllFeedbackList.test.js` — NEW
+- [x] `code/v2/frontend/tests/AdminPanelPage.test.js` — MODIFY (tabs)
 
 ## Step 3: Documentation
 - [ ] `code/v2/frontend/README.md` — MODIFY: feedback UI summary
