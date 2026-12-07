@@ -1,5 +1,7 @@
-// Prisma schema — Task Manager Backend API
-// Reflects domain-entities.md: User (1) --< Task (many), cascade delete on owner removal (BR-13).
+// Prisma schema — Task Manager Backend API (v2)
+// Reflects domain-entities-2.md: User (1) --< Task (many), cascade delete on owner removal (BR-13).
+// v2: Feedback (one rating per user per task). Both relations cascade, so deleting a task or a
+// user removes the related feedback at the database level (BR-13, BR-19).
 // NOTE: email uniqueness is case-insensitive per BR-01 — enforced at the application layer by
 // always normalizing email to lowercase before writing/reading (see userDataAccess.js), since
 // Postgres's default collation on a plain @unique text column is case-sensitive.
@@ -25,7 +27,8 @@ model User {
   role         Role     @default(user)
   createdAt    DateTime @default(now())
 
-  tasks Task[]
+  tasks    Task[]
+  feedback Feedback[]
 }
 
 model Task {
@@ -36,7 +39,23 @@ model Task {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  owner    User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  feedback Feedback[]
 
   @@index([ownerId])
+}
+
+model Feedback {
+  id        String   @id @default(uuid())
+  taskId    String
+  userId    String
+  rating    Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, userId])
+  @@index([userId])
 }
