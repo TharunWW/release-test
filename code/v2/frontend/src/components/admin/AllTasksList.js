@@ -1,7 +1,8 @@
 import React from 'react';
 import EmptyState from '../common/EmptyState';
+import RatingControl from '../tasks/RatingControl';
 
-/** US-08: view all tasks across all users, with owner shown per task. */
+/** US-08: view all tasks across all users, with owner shown per task. US-11: admin can rate any task. */
 export default function AllTasksList({ tasks }) {
   if (tasks.length === 0) {
     return <EmptyState icon="🗂️" title="No tasks in the system yet" />;
@@ -22,6 +23,7 @@ export default function AllTasksList({ tasks }) {
               {task.ownerEmail}
             </span>
           </div>
+          <RatingControl taskId={task.id} myRating={task.myRating ?? null} />
         </li>
       ))}
     </ul>
