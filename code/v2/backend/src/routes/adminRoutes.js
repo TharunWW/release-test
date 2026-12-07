@@ -9,6 +9,7 @@ router.use(verifyToken, requireAdmin);
 
 router.get('/users', adminController.listUsers);
 router.get('/tasks', adminController.listAllTasks);
+router.get('/feedback', adminController.listAllFeedback);
 router.patch('/users/:id/role', adminController.changeUserRole);
 router.delete('/users/:id', adminController.deleteUser);
 
