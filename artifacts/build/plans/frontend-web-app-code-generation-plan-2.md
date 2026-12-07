@@ -28,8 +28,8 @@
 - [x] `code/v2/frontend/tests/AdminPanelPage.test.js` — MODIFY (tabs)
 
 ## Step 3: Documentation
-- [ ] `code/v2/frontend/README.md` — MODIFY: feedback UI summary
-- [ ] `artifacts/build/frontend-web-app/docs/ui-overview-2.md` — NEW
+- [x] `code/v2/frontend/README.md` — MODIFY: feedback UI summary
+- [x] `artifacts/build/frontend-web-app/docs/ui-overview-2.md` — NEW
 
 ---
 
