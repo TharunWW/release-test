@@ -42,7 +42,7 @@ jobs:
           set -euo pipefail
           rm -rf /tmp/aidlc-tf && mkdir -p /tmp/aidlc-tf
           for f in main variables outputs; do
-            cp "artifacts/release/terraform/$f.tf" "/tmp/aidlc-tf/$f.tf"
+            cp "artifacts/release/terraform/$f-2.tf" "/tmp/aidlc-tf/$f.tf"
           done
           ls -la /tmp/aidlc-tf
 
@@ -86,10 +86,10 @@ jobs:
           export AWS_DEFAULT_REGION="$AIDLC_REGION" AWS_REGION="$AIDLC_REGION"
           export TF_VAR_region="$AIDLC_REGION" TF_VAR_name_suffix="$AIDLC_NAME_SUFFIX" TF_IN_AUTOMATION=1
           mkdir -p "$GITHUB_WORKSPACE/artifacts/release/results"
-          cp /tmp/aidlc-tf/plan.txt "$GITHUB_WORKSPACE/artifacts/release/results/terraform-plan.txt"
+          cp /tmp/aidlc-tf/plan.txt "$GITHUB_WORKSPACE/artifacts/release/results/terraform-plan-2.txt"
           # Outputs marked sensitive are left out: the branch is not a secret store.
           (cd /tmp/aidlc-tf && terraform output -json) | jq 'with_entries(select(.value.sensitive | not))' \
-            > "$GITHUB_WORKSPACE/artifacts/release/results/terraform-outputs.json"
+            > "$GITHUB_WORKSPACE/artifacts/release/results/terraform-outputs-2.json"
           cd "$GITHUB_WORKSPACE"
           git config user.email "aidlc-ci@pipeline"
           git config user.name "AIDLC CI"
@@ -102,7 +102,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [ ! -f "$GITHUB_WORKSPACE/artifacts/release/deploy/deploy.sh" ]; then
+          if [ ! -f "$GITHUB_WORKSPACE/artifacts/release/deploy/deploy-2.sh" ]; then
             echo "No deploy script for this version - infrastructure only."; exit 0
           fi
           export AWS_DEFAULT_REGION="$AIDLC_REGION" AWS_REGION="$AIDLC_REGION"
@@ -112,13 +112,13 @@ jobs:
           eval "$(jq -r 'to_entries[] | "export TF_OUT_\(.key | ascii_upcase)=\(.value.value | if type == "string" then . else tojson end | @sh)"' /tmp/aidlc-outputs.json)"
           cd "$GITHUB_WORKSPACE"
           export AIDLC_WORKSPACE="$GITHUB_WORKSPACE"
-          bash "$GITHUB_WORKSPACE/artifacts/release/deploy/deploy.sh"
+          bash "$GITHUB_WORKSPACE/artifacts/release/deploy/deploy-2.sh"
 
       - name: Check the application is up
         shell: bash
         run: |
           set -uo pipefail
-          if [ ! -f "$GITHUB_WORKSPACE/artifacts/release/deploy/deploy.sh" ]; then
+          if [ ! -f "$GITHUB_WORKSPACE/artifacts/release/deploy/deploy-2.sh" ]; then
             echo "No deploy script for this version - infrastructure only."; exit 0
           fi
           cd /tmp/aidlc-tf
@@ -138,15 +138,15 @@ jobs:
           jq -n --arg url "$APP_URL" --arg health "$HEALTH_URL" --arg code "$CODE" --argjson healthy "$HEALTHY" \
             --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             '{app_url: $url, health_check_url: $health, http_code: $code, healthy: $healthy, checked_at: $at}' \
-            > "$GITHUB_WORKSPACE/artifacts/release/results/deployment-result.json"
-          cat "$GITHUB_WORKSPACE/artifacts/release/results/deployment-result.json"
+            > "$GITHUB_WORKSPACE/artifacts/release/results/deployment-result-2.json"
+          cat "$GITHUB_WORKSPACE/artifacts/release/results/deployment-result-2.json"
           if [ "$HEALTHY" != true ]; then echo "##[error]The application did not answer at $HEALTH_URL (last HTTP $CODE)."; exit 1; fi
 
       - name: Publish the deployment result to the branch
         shell: bash
         run: |
           set -euo pipefail
-          if [ ! -f "$GITHUB_WORKSPACE/artifacts/release/deploy/deploy.sh" ]; then
+          if [ ! -f "$GITHUB_WORKSPACE/artifacts/release/deploy/deploy-2.sh" ]; then
             echo "No deploy script for this version - infrastructure only."; exit 0
           fi
           cd "$GITHUB_WORKSPACE"
