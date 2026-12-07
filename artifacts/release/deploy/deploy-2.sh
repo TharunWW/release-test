@@ -49,7 +49,15 @@ aws s3 cp "s3://${DEPLOY_BUCKET}/releases/${GIT_SHA}/backend.tar.gz" /tmp/backen
 # seed values) is not in the bundle, so it is left untouched.
 tar xzf /tmp/backend.tar.gz -C /opt/app
 cd /opt/app
-npm ci --omit=dev
+# SSM runs as root with no HOME; give npm a writable one.
+export HOME=/root
+export npm_config_cache=/tmp/npm-cache
+# Use the lockfile when one is committed, otherwise a plain install.
+if [ -f package-lock.json ] || [ -f npm-shrinkwrap.json ]; then
+  npm ci --omit=dev
+else
+  npm install --omit=dev --no-audit --no-fund
+fi
 npx prisma generate
 # No committed migration history for this schema -> db push syncs the schema
 # directly. In version 2 this adds the Feedback table (additive; existing
@@ -143,7 +151,12 @@ rm -rf "$FRONTEND_STAGE/node_modules" "$FRONTEND_STAGE/.env" "$FRONTEND_STAGE/bu
 
 (
   cd "$FRONTEND_STAGE"
-  npm ci
+  # Use the lockfile when one is committed, otherwise a plain install.
+  if [ -f package-lock.json ] || [ -f npm-shrinkwrap.json ]; then
+    npm ci
+  else
+    npm install --no-audit --no-fund
+  fi
   REACT_APP_API_BASE_URL="$BACKEND_URL" npm run build
 )
 
