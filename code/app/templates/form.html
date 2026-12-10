@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form class="card form" method="post" action="{{ action }}" novalidate data-testid="item-form">
+  <div class="field">
+    <label for="name">Name</label>
+    <input id="name" name="name" type="text" required maxlength="100" value="{{ values.get('name', '') }}" data-testid="field-name">
+    {% if errors.name %}<p class="error" data-testid="error-name">{{ errors.name }}</p>{% endif %}
+  </div>
+  <div class="row">
+    <div class="field">
+      <label for="quantity">Quantity</label>
+      <input id="quantity" name="quantity" type="number" step="any" min="0" required value="{{ values.get('quantity', '') }}" data-testid="field-quantity">
+      {% if errors.quantity %}<p class="error" data-testid="error-quantity">{{ errors.quantity }}</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="unit">Unit</label>
+      <select id="unit" name="unit" data-testid="field-unit">
+        {% for u in units %}<option value="{{ u }}" {{ 'selected' if values.get('unit') == u }}>{{ u }}</option>{% endfor %}
+      </select>
+      {% if errors.unit %}<p class="error" data-testid="error-unit">{{ errors.unit }}</p>{% endif %}
+    </div>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label for="category">Category</label>
+      <select id="category" name="category" data-testid="field-category">
+        <option value="">Choose a category</option>
+        {% for c in categories %}<option value="{{ c }}" {{ 'selected' if values.get('category') == c }}>{{ c }}</option>{% endfor %}
+      </select>
+      {% if errors.category %}<p class="error" data-testid="error-category">{{ errors.category }}</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="expiry_date">Expiry date</label>
+      <input id="expiry_date" name="expiry_date" type="date" required value="{{ values.get('expiry_date', '') }}" data-testid="field-expiry">
+      {% if errors.expiry_date %}<p class="error" data-testid="error-expiry_date">{{ errors.expiry_date }}</p>{% endif %}
+    </div>
+  </div>
+  <div class="field">
+    <label for="notes">Notes <span class="muted">(optional)</span></label>
+    <textarea id="notes" name="notes" rows="3" maxlength="500" data-testid="field-notes">{{ values.get('notes', '') }}</textarea>
+    {% if errors.notes %}<p class="error" data-testid="error-notes">{{ errors.notes }}</p>{% endif %}
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit" data-testid="form-save">Save</button>
+    <a class="btn btn-secondary" href="{{ url_for('main.index') }}" data-testid="form-cancel">Cancel</a>
+  </div>
+</form>
+{% endblock %}
