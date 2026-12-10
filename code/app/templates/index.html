@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Inventory{% endblock %}
+{% block content %}
+<h1>Your food inventory</h1>
+
+<section class="cards" aria-label="Summary">
+  <div class="card stat" data-testid="summary-total">
+    <span class="stat-label">Total items</span>
+    <span class="stat-value" data-testid="summary-total-value">{{ summary.total }}</span>
+  </div>
+  <div class="card stat stat-warn" data-testid="summary-expiring">
+    <span class="stat-label">Expiring soon</span>
+    <span class="stat-value" data-testid="summary-expiring-value">{{ summary.expiring_soon }}</span>
+  </div>
+  <div class="card stat stat-danger" data-testid="summary-expired">
+    <span class="stat-label">Expired</span>
+    <span class="stat-value" data-testid="summary-expired-value">{{ summary.expired }}</span>
+  </div>
+</section>
+
+{% set has_filters = filters.q or filters.category or filters.status %}
+<form class="card filters" method="get" action="{{ url_for('main.index') }}" data-testid="filter-form">
+  <input type="search" name="q" value="{{ filters.q }}" placeholder="Search by name" aria-label="Search by name" data-testid="filter-q">
+  <select name="category" aria-label="Category" data-testid="filter-category">
+    <option value="">All categories</option>
+    {% for c in categories %}<option value="{{ c }}" {{ 'selected' if filters.category == c }}>{{ c }}</option>{% endfor %}
+  </select>
+  <select name="status" aria-label="Status" data-testid="filter-status">
+    <option value="">Any status</option>
+    {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if filters.status == s }}>{{ s.replace('_', ' ')|capitalize }}</option>{% endfor %}
+  </select>
+  <select name="sort" aria-label="Sort by" data-testid="filter-sort">
+    <option value="expiry_date" {{ 'selected' if filters.sort == 'expiry_date' }}>Sort: Expiry</option>
+    <option value="name" {{ 'selected' if filters.sort == 'name' }}>Sort: Name</option>
+    <option value="category" {{ 'selected' if filters.sort == 'category' }}>Sort: Category</option>
+  </select>
+  <select name="order" aria-label="Order" data-testid="filter-order">
+    <option value="asc" {{ 'selected' if filters.order != 'desc' }}>Ascending</option>
+    <option value="desc" {{ 'selected' if filters.order == 'desc' }}>Descending</option>
+  </select>
+  <button class="btn btn-primary" type="submit" data-testid="filter-apply">Apply</button>
+  <a class="btn btn-secondary" href="{{ url_for('main.index') }}" data-testid="filter-reset">Reset</a>
+</form>
+
+{% if items %}
+<div class="card table-card">
+  <table class="items" data-testid="items-table">
+    <thead>
+      <tr><th>Name</th><th>Quantity</th><th>Category</th><th>Expiry</th><th>Status</th><th class="actions-col">Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr data-testid="item-row" data-item-id="{{ item.id }}">
+        <td data-label="Name">
+          <strong data-testid="item-name">{{ item.name }}</strong>
+          {% if item.notes %}<div class="hint">{{ item.notes }}</div>{% endif %}
+        </td>
+        <td data-label="Quantity">{{ '%g' % item.quantity }} {{ item.unit }}</td>
+        <td data-label="Category">{{ item.category }}</td>
+        <td data-label="Expiry">{{ item.expiry_date }}</td>
+        <td data-label="Status"><span class="badge badge-{{ item.status }}" data-testid="item-status">{{ item.status.replace('_', ' ')|capitalize }}</span></td>
+        <td class="actions" data-label="Actions">
+          <a class="btn btn-secondary btn-sm" href="{{ url_for('main.edit_item', item_id=item.id) }}" data-testid="item-edit">Edit</a>
+          <form method="post" action="{{ url_for('main.delete_item', item_id=item.id) }}" onsubmit="return confirm('Delete {{ item.name|e }}?');">
+            <button class="btn btn-danger btn-sm" type="submit" data-testid="item-delete">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% elif has_filters %}
+<div class="card empty" data-testid="empty-no-matches">
+  <h2>No matches</h2>
+  <p>No items match your search or filters.</p>
+  <a class="btn btn-secondary" href="{{ url_for('main.index') }}">Reset filters</a>
+</div>
+{% else %}
+<div class="card empty" data-testid="empty-no-items">
+  <h2>No items yet</h2>
+  <p>Add your first food item to start tracking what you have and when it expires.</p>
+  <a class="btn btn-primary" href="{{ url_for('main.new_item') }}">+ Add item</a>
+</div>
+{% endif %}
+{% endblock %}
