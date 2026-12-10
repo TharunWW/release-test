@@ -1,0 +1,50 @@
+name: aidlc-verify
+
+on:
+  push:
+    branches: ['aidlc/github_relase_dev']
+    paths: ['artifacts/verify/.aidlc-run-verify']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        working-directory: code
+        run: pip install -r requirements.txt pytest-cov
+
+      - name: Compile check
+        working-directory: code
+        run: python -m compileall src run.py
+
+      - name: Run tests with coverage
+        working-directory: code
+        run: |
+          mkdir -p ${{ github.workspace }}/artifacts/verify/coverage
+          pytest -v \
+            --cov=src \
+            --cov-report=term-missing \
+            --cov-report=xml:${{ github.workspace }}/artifacts/verify/coverage/coverage.xml \
+            --cov-report=json:${{ github.workspace }}/artifacts/verify/coverage/coverage.json \
+            --cov-report=html:${{ github.workspace }}/artifacts/verify/coverage/html \
+            --junitxml=${{ github.workspace }}/artifacts/verify/test-results.xml
+
+      - name: Commit coverage artifacts back to branch
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          git config user.email "aidlc-ci@pipeline"
+          git config user.name "AIDLC CI"
+          git add artifacts/verify/
+          git commit -m "ci: publish verify artifacts [skip ci]" || echo "Nothing to commit"
+          git push origin "HEAD:${{ github.ref_name }}"
