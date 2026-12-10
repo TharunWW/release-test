@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ member.name }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h1 class="page-title">{{ member.name }}
+      <span class="badge-status badge-{{ member.membership_status }} ms-2 align-middle" data-testid="status-badge">{{ member.membership_status.replace('_',' ').title() }}</span>
+    </h1>
+    <p class="page-sub">{{ member.email }}{% if member.phone %} · {{ member.phone }}{% endif %}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <form method="post" action="{{ url_for('web.member_checkin', member_id=member.id) }}">
+      <button class="btn btn-brand" type="submit" data-testid="checkin-btn"><i class="bi bi-check2-circle"></i> Check in</button>
+    </form>
+    <form method="post" action="{{ url_for('web.member_status', member_id=member.id) }}">
+      <input type="hidden" name="active" value="{{ 0 if member.status == 'ACTIVE' else 1 }}">
+      <button class="btn btn-outline-secondary" type="submit" data-testid="toggle-status">
+        {{ 'Deactivate' if member.status == 'ACTIVE' else 'Reactivate' }}
+      </button>
+    </form>
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card-gym h-100">
+      <div class="card-head"><i class="bi bi-card-checklist"></i> Membership</div>
+      <div class="card-body-pad">
+        <div class="row mb-3">
+          <div class="col-6"><div class="detail-label">Plan</div><div class="detail-value" data-testid="plan-name">{{ member.plan_name or 'None' }}</div></div>
+          <div class="col-6"><div class="detail-label">Valid</div><div class="detail-value">{% if member.plan_start_date %}{{ member.plan_start_date }} → {{ member.plan_end_date }}{% else %}—{% endif %}</div></div>
+        </div>
+        <hr>
+        <form method="post" action="{{ url_for('web.member_assign', member_id=member.id) }}" data-testid="assign-form">
+          {% if plans %}
+          <label class="form-label fw-semibold" for="plan_id">Assign a plan</label>
+          <select class="form-select mb-2" id="plan_id" name="plan_id" required>
+            {% for p in plans %}<option value="{{ p.id }}">{{ p.name }} — {{ p.duration_days }} days (${{ '%.2f'|format(p.price) }})</option>{% endfor %}
+          </select>
+          <label class="form-label fw-semibold" for="start_date">Start date <span class="text-muted fw-normal">(defaults to today)</span></label>
+          <input class="form-control mb-3" type="date" id="start_date" name="start_date">
+          <button class="btn btn-brand" type="submit">Assign plan</button>
+          {% else %}
+          <p class="text-muted mb-0">No active plans available. <a href="{{ url_for('web.plan_new') }}">Create one</a>.</p>
+          {% endif %}
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card-gym h-100">
+      <div class="card-head"><i class="bi bi-clock-history"></i> Recent check-ins</div>
+      {% if checkins %}
+      <ul class="list-group list-group-flush" data-testid="member-checkins">
+        {% for c in checkins %}<li class="list-group-item">{{ c.checked_in_at.replace('T', ' ') }}</li>{% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty-state"><div class="icon"><i class="bi bi-calendar-x"></i></div><h3>No check-ins yet</h3><p>Visits will show up here.</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
