@@ -1,0 +1,280 @@
+== AI-DLC Release ==
+Zip: 7a4749012e (AI-DLC checks the results come from the latest approved files)
+Subscription: AgenticAI Subscription-12k (daf7e10b-5713-4beb-aa34-7463c69198de)
+Terraform state: storage account aidlctf15822daf7e10b5713 in WW-AIFirstEngineering-RG
+
+== 1/3 Terraform: what will be created ==
+Initializing the backend...
+
+Successfully configured the backend "azurerm"! Terraform will automatically
+use this backend unless the backend configuration changes.
+
+Initializing provider plugins...
+- Finding hashicorp/random versions matching "~> 3.6"...
+- Finding hashicorp/azurerm versions matching "~> 4.0"...
+- Installing hashicorp/random v3.9.1...
+- Installed hashicorp/random v3.9.1 (signed by HashiCorp)
+- Installing hashicorp/azurerm v4.81.0...
+- Installed hashicorp/azurerm v4.81.0 (signed by HashiCorp)
+
+Terraform has created a lock file .terraform.lock.hcl to record the provider
+selections it made above. Include this file in your version control repository
+so that Terraform can guarantee to make the same selections by default when
+you run "terraform init" in the future.
+
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+Acquiring state lock. This may take a few moments...
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # azurerm_linux_web_app.main will be created
+  + resource "azurerm_linux_web_app" "main" {
+      + app_settings                                   = (known after apply)
+      + client_affinity_enabled                        = false
+      + client_certificate_enabled                     = false
+      + client_certificate_mode                        = "Required"
+      + custom_domain_verification_id                  = (sensitive value)
+      + default_hostname                               = (known after apply)
+      + enabled                                        = true
+      + ftp_publish_basic_authentication_enabled       = true
+      + hosting_environment_id                         = (known after apply)
+      + https_only                                     = true
+      + id                                             = (known after apply)
+      + key_vault_reference_identity_id                = (known after apply)
+      + kind                                           = (known after apply)
+      + location                                       = "westus2"
+      + name                                           = (known after apply)
+      + outbound_ip_address_list                       = (known after apply)
+      + outbound_ip_addresses                          = (known after apply)
+      + possible_outbound_ip_address_list              = (known after apply)
+      + possible_outbound_ip_addresses                 = (known after apply)
+      + public_network_access_enabled                  = true
+      + resource_group_name                            = "WW-AIFirstEngineering-RG"
+      + service_plan_id                                = (known after apply)
+      + site_credential                                = (sensitive value)
+      + tags                                           = {
+          + "aidlc_project" = "15822"
+          + "managed_by"    = "aidlc"
+        }
+      + virtual_network_backup_restore_enabled         = false
+      + vnet_image_pull_enabled                        = false
+      + webdeploy_publish_basic_authentication_enabled = true
+      + zip_deploy_file                                = (known after apply)
+
+      + site_config {
+          + always_on                               = true
+          + app_command_line                        = "gunicorn --bind=0.0.0.0:$PORT --workers=1 run:app"
+          + container_registry_use_managed_identity = false
+          + default_documents                       = (known after apply)
+          + detailed_error_logging_enabled          = (known after apply)
+          + ftps_state                              = "Disabled"
+          + health_check_eviction_time_in_min       = 5
+          + health_check_path                       = "/"
+          + http2_enabled                           = false
+          + ip_restriction_default_action           = "Allow"
+          + linux_fx_version                        = (known after apply)
+          + load_balancing_mode                     = "LeastRequests"
+          + local_mysql_enabled                     = false
+          + managed_pipeline_mode                   = "Integrated"
+          + minimum_tls_version                     = "1.2"
+          + remote_debugging_enabled                = false
+          + remote_debugging_version                = (known after apply)
+          + scm_ip_restriction_default_action       = "Allow"
+          + scm_minimum_tls_version                 = "1.2"
+          + scm_type                                = (known after apply)
+          + scm_use_main_ip_restriction             = false
+          + use_32_bit_worker                       = true
+          + vnet_route_all_enabled                  = false
+          + websockets_enabled                      = false
+          + worker_count                            = (known after apply)
+
+          + application_stack {
+              + python_version = "3.11"
+            }
+        }
+    }
+
+  # azurerm_service_plan.main will be created
+  + resource "azurerm_service_plan" "main" {
+      + id                              = (known after apply)
+      + kind                            = (known after apply)
+      + location                        = "westus2"
+      + maximum_elastic_worker_count    = (known after apply)
+      + name                            = "asp-food-15822"
+      + os_type                         = "Linux"
+      + per_site_scaling_enabled        = false
+      + premium_plan_auto_scale_enabled = false
+      + reserved                        = (known after apply)
+      + resource_group_name             = "WW-AIFirstEngineering-RG"
+      + sku_name                        = "B1"
+      + tags                            = {
+          + "aidlc_project" = "15822"
+          + "managed_by"    = "aidlc"
+        }
+      + worker_count                    = (known after apply)
+    }
+
+  # random_password.secret_key will be created
+  + resource "random_password" "secret_key" {
+      + bcrypt_hash = (sensitive value)
+      + id          = (known after apply)
+      + length      = 40
+      + lower       = true
+      + min_lower   = 0
+      + min_numeric = 0
+      + min_special = 0
+      + min_upper   = 0
+      + number      = true
+      + numeric     = true
+      + result      = (sensitive value)
+      + special     = false
+      + upper       = true
+    }
+
+  # random_string.web will be created
+  + resource "random_string" "web" {
+      + id          = (known after apply)
+      + length      = 5
+      + lower       = true
+      + min_lower   = 0
+      + min_numeric = 0
+      + min_special = 0
+      + min_upper   = 0
+      + number      = true
+      + numeric     = true
+      + result      = (known after apply)
+      + special     = false
+      + upper       = false
+    }
+
+Plan: 4 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + app_url             = (known after apply)
+  + health_check_url    = (known after apply)
+  + resource_group_name = "WW-AIFirstEngineering-RG"
+  + web_app_name        = (known after apply)
+
+─────────────────────────────────────────────────────────────────────────────
+
+Saved the plan to: tfplan
+
+To perform exactly these actions, run the following command to apply:
+    terraform apply "tfplan"
+Releasing state lock. This may take a few moments...
+
+Create / update these resources in subscription daf7e10b-5713-4beb-aa34-7463c69198de? Type yes to continue: Acquiring state lock. This may take a few moments...
+random_password.secret_key: Creating...
+random_string.web: Creating...
+random_string.web: Creation complete after 0s [id=uzj2w]
+random_password.secret_key: Creation complete after 0s [id=none]
+azurerm_service_plan.main: Creating...
+azurerm_service_plan.main: Still creating... [00m10s elapsed]
+azurerm_service_plan.main: Still creating... [00m20s elapsed]
+azurerm_service_plan.main: Creation complete after 20s [id=/subscriptions/daf7e10b-5713-4beb-aa34-7463c69198de/resourceGroups/WW-AIFirstEngineering-RG/providers/Microsoft.Web/serverFarms/asp-food-15822]
+azurerm_linux_web_app.main: Creating...
+azurerm_linux_web_app.main: Still creating... [00m10s elapsed]
+azurerm_linux_web_app.main: Still creating... [00m20s elapsed]
+azurerm_linux_web_app.main: Still creating... [00m30s elapsed]
+azurerm_linux_web_app.main: Still creating... [00m40s elapsed]
+azurerm_linux_web_app.main: Still creating... [00m50s elapsed]
+azurerm_linux_web_app.main: Still creating... [01m00s elapsed]
+azurerm_linux_web_app.main: Still creating... [01m10s elapsed]
+azurerm_linux_web_app.main: Still creating... [01m20s elapsed]
+azurerm_linux_web_app.main: Still creating... [01m30s elapsed]
+azurerm_linux_web_app.main: Still creating... [01m40s elapsed]
+azurerm_linux_web_app.main: Creation complete after 1m43s [id=/subscriptions/daf7e10b-5713-4beb-aa34-7463c69198de/resourceGroups/WW-AIFirstEngineering-RG/providers/Microsoft.Web/sites/app-food-15822-uzj2w]
+Releasing state lock. This may take a few moments...
+
+Apply complete! Resources: 4 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+app_url = "https://app-food-15822-uzj2w.azurewebsites.net"
+health_check_url = "https://app-food-15822-uzj2w.azurewebsites.net/"
+resource_group_name = "WW-AIFirstEngineering-RG"
+web_app_name = "app-food-15822-uzj2w"
+
+== 2/3 Deploying the application ==
+WARNING: Note: 'az webapp deploy' does not run build automation (dependency installation, compilation, etc.) by default for Linux web apps. If your package is not pre-built, set the app setting SCM_DO_BUILD_DURING_DEPLOYMENT=true to enable builds during deployment.
+WARNING: Initiating deployment
+WARNING: Deploying from local path: /tmp/tmp.iBrRiu4GkY/app.zip
+WARNING: Warming up Kudu before deployment.
+WARNING: Warmed up Kudu instance successfully.
+ERROR: Deployment failed. Visit https://app-food-15822-uzj2w.scm.azurewebsites.net/api/deployments/latest to get more information about your deployment.
+ERROR: 
+========================================================================
+DEPLOYMENT FAILED: Context-Enriched Diagnostics
+========================================================================
+
+Error Code  : HTTP_502
+Stage       : Unknown
+Runtime     : PYTHON|3.11
+Deploy Type : ZipDeploy
+Region      : West US 2
+Plan SKU    : B1
+Last Step   : HTTP request sent to deployment API
+Kudu Status : 502
+
+Suggested Fixes:
+  - Check deployment logs: 'az webapp log deployment show -n app-food-15822-uzj2w -g WW-AIFirstEngineering-RG'
+  - Check runtime logs: 'az webapp log tail -n app-food-15822-uzj2w -g WW-AIFirstEngineering-RG'
+
+------------------------------------------------------------------------
+  Copy the full error output above and paste it into GitHub Copilot Chat
+  with the prompt: 'Why did my Linux App Service deployment fail and how do I fix it?'
+------------------------------------------------------------------------
+(Azure was busy - trying again in 30 s, attempt 2 of 3)
+WARNING: Note: 'az webapp deploy' does not run build automation (dependency installation, compilation, etc.) by default for Linux web apps. If your package is not pre-built, set the app setting SCM_DO_BUILD_DURING_DEPLOYMENT=true to enable builds during deployment.
+WARNING: Initiating deployment
+WARNING: Deploying from local path: /tmp/tmp.iBrRiu4GkY/app.zip
+WARNING: Warming up Kudu before deployment.
+WARNING: Warmed up Kudu instance successfully.
+WARNING: Deployment has completed successfully
+WARNING: Tip: run 'az webapp troubleshoot status --name app-food-15822-uzj2w --resource-group WW-AIFirstEngineering-RG' to see per-instance runtime status and recent startup summary.
+WARNING: You can visit your app at: http://app-food-15822-uzj2w.azurewebsites.net
+{
+  "active": true,
+  "author": "N/A",
+  "author_email": "N/A",
+  "build_summary": {
+    "errors": [],
+    "warnings": []
+  },
+  "complete": true,
+  "deployer": "OneDeploy",
+  "deployment_tag": "",
+  "end_time": "2026-12-10T10:04:23.1821371Z",
+  "id": "1b55f4e4-8cf2-4d3e-a442-362d96ac1793",
+  "is_readonly": true,
+  "is_temp": false,
+  "last_success_end_time": "2026-12-10T10:04:23.1821371Z",
+  "log_url": "https://app-food-15822-uzj2w.scm.azurewebsites.net/api/deployments/1b55f4e4-8cf2-4d3e-a442-362d96ac1793/log",
+  "message": "OneDeploy",
+  "progress": "",
+  "received_time": "2026-12-10T10:01:10.8065813Z",
+  "site_name": "app-food-15822-uzj2w",
+  "start_time": "2026-12-10T10:01:12.7621554Z",
+  "status": 4,
+  "status_text": "",
+  "url": "https://app-food-15822-uzj2w.scm.azurewebsites.net/api/deployments/1b55f4e4-8cf2-4d3e-a442-362d96ac1793"
+}
+Attempt 1/60: https://app-food-15822-uzj2w.azurewebsites.net/ answered HTTP 503 - waiting 10 s
+Attempt 2/60: https://app-food-15822-uzj2w.azurewebsites.net/ answered HTTP 000 - waiting 10 s
+Attempt 3/60: https://app-food-15822-uzj2w.azurewebsites.net/ answered HTTP 000 - waiting 10 s
+Attempt 4/60: https://app-food-15822-uzj2w.azurewebsites.net/ answered HTTP 000 - waiting 10 s
+Healthy: https://app-food-15822-uzj2w.azurewebsites.net/ answered HTTP 200
+
+== 3/3 Packing the results ==
