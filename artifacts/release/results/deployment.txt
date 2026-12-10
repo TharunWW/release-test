@@ -1,0 +1,6 @@
+app_url=https://app-food-15822-uzj2w.azurewebsites.net
+health_check_url=https://app-food-15822-uzj2w.azurewebsites.net/
+http_code=200
+terraform_state=storage account aidlctf15822daf7e10b5713, container tfstate, blob 15822.tfstate
+bundle=7a4749012e
+status=ok
