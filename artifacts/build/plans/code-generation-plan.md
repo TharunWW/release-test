@@ -8,7 +8,7 @@
 
 ## Steps
 - [x] **Step 1 — Foundation**: `requirements.txt`, `.gitignore`, `app/models.py`, `app/repository.py`, `app/__init__.py` (create_app factory), `run.py`, `tests/conftest.py`.
-- [ ] **Step 2 — Business logic and API**: `app/service.py` (validation, status, listing, summary), `app/routes.py` (JSON API plus HTML routes), `tests/test_service.py`, `tests/test_api.py`.
+- [x] **Step 2 — Business logic and API**: `app/service.py` (validation, status, listing, summary), `app/routes.py` (JSON API plus HTML routes), `tests/test_service.py`, `tests/test_api.py`.
 - [ ] **Step 3 — Frontend, docs**: `app/templates/base.html`, `index.html`, `form.html`, `app/static/style.css` (with data-testid attributes and designed empty, error and status states), `README.md`.
 
 ## File to User Story Map
