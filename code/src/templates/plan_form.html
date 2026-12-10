@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}New plan{% endblock %}
+{% block content %}
+<div class="mb-4"><h1 class="page-title">New plan</h1><p class="page-sub">Define duration and price.</p></div>
+<div class="card-gym card-body-pad" style="max-width:560px">
+  <form method="post" data-testid="plan-form">
+    <div class="mb-3">
+      <label class="form-label fw-semibold" for="name">Plan name</label>
+      <input class="form-control" id="name" name="name" value="{{ form.get('name', '') }}" required>
+    </div>
+    <div class="row mb-4">
+      <div class="col-6">
+        <label class="form-label fw-semibold" for="duration_days">Duration (days)</label>
+        <input class="form-control" id="duration_days" name="duration_days" type="number" min="1" value="{{ form.get('duration_days', '') }}" required>
+      </div>
+      <div class="col-6">
+        <label class="form-label fw-semibold" for="price">Price ($)</label>
+        <input class="form-control" id="price" name="price" type="number" min="0" step="0.01" value="{{ form.get('price', '') }}" required>
+      </div>
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-brand" type="submit" data-testid="save-plan"><i class="bi bi-check-lg"></i> Create plan</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('web.plans') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
