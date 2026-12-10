@@ -1,0 +1,17 @@
+{
+  "app_url": {
+    "sensitive": false,
+    "type": "string",
+    "value": "https://app-github-relase-dev-9829c-2gbey.azurewebsites.net"
+  },
+  "resource_group_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "WW-AIFirstEngineering-RG"
+  },
+  "web_app_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "app-github-relase-dev-9829c-2gbey"
+  }
+}
