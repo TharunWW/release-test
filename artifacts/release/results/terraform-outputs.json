@@ -1,0 +1,22 @@
+{
+  "app_url": {
+    "sensitive": false,
+    "type": "string",
+    "value": "https://app-food-15822-uzj2w.azurewebsites.net"
+  },
+  "health_check_url": {
+    "sensitive": false,
+    "type": "string",
+    "value": "https://app-food-15822-uzj2w.azurewebsites.net/"
+  },
+  "resource_group_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "WW-AIFirstEngineering-RG"
+  },
+  "web_app_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "app-food-15822-uzj2w"
+  }
+}
