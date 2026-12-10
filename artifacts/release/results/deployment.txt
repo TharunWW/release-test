@@ -1,0 +1,6 @@
+app_url=https://app-github-relase-dev-9829c-2gbey.azurewebsites.net
+health_check_url=https://app-github-relase-dev-9829c-2gbey.azurewebsites.net
+http_code=302
+terraform_state=storage account aidlctf9829cdaf7e10b5713, container tfstate, blob 9829c.tfstate
+bundle=01fbffe063
+status=ok
