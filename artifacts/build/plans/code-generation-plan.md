@@ -9,10 +9,10 @@ Sources: specs.md, app-architecture.md, business-logic-model.md, business-rules.
 - Layers: Web (routes) -> Services (rules BR-1..BR-10) -> Repository -> SQLite.
 
 ## Steps
-- [ ] Step 1 - Foundation: project config, DB schema, repository, requirements, .gitignore, with repository unit tests
-- [ ] Step 2 - Business logic and web routes: services (validation, plan assignment, check-in rules), Flask routes, with service and route tests
-- [ ] Step 3 - Frontend: templates and stylesheet (Bootstrap-based polished layout, empty/error states, status badges, data-testid attributes)
-- [ ] Step 4 - Documentation: README, unit summary
+- [x] Step 1 - Foundation: project config, DB schema, repository, requirements, .gitignore, with repository unit tests
+- [x] Step 2 - Business logic and web routes: services (validation, plan assignment, check-in rules), Flask routes, with service and route tests
+- [x] Step 3 - Frontend: templates and stylesheet (Bootstrap-based polished layout, empty/error states, status badges, data-testid attributes)
+- [x] Step 4 - Documentation: README, unit summary
 
 ## File to User Story Map
 
