@@ -82,3 +82,36 @@ def create_leave_request(conn: sqlite3.Connection, user: dict, payload: dict) ->
         "reason": payload["reason"].strip(),
         "status": "pending",
     }
+
+
+# ---------- US-06: cancel a pending request ----------
+
+
+def cancel_request(conn: sqlite3.Connection, user: dict, request_id: int) -> dict:
+    """Withdraw the user's own pending request.
+
+    Raises LookupError (unknown id), PermissionError (not the owner) or
+    ValueError (not pending). Balance needs no adjustment: used_days only
+    counts pending/approved requests, so cancelled days are freed automatically.
+    """
+    row = conn.execute(
+        "SELECT id, user_id, start_date, end_date, days, reason, status "
+        "FROM leave_requests WHERE id = ?",
+        (request_id,),
+    ).fetchone()
+    if row is None:
+        raise LookupError("Leave request not found")
+    if row["user_id"] != user["id"]:
+        raise PermissionError("You can only cancel your own requests")
+    if row["status"] != "pending":
+        raise ValueError("Only pending requests can be cancelled")
+    conn.execute("UPDATE leave_requests SET status = 'cancelled' WHERE id = ?", (request_id,))
+    conn.commit()
+    return {
+        "id": row["id"],
+        "start_date": row["start_date"],
+        "end_date": row["end_date"],
+        "days": row["days"],
+        "reason": row["reason"],
+        "status": "cancelled",
+    }

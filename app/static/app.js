@@ -201,6 +201,60 @@
     return loadApprovalsPage(content.querySelector("#approvals-page"));
   }
 
+  /* ---------- Cancel a pending request (US-06) ---------- */
+
+  /* Cancel button markup: offered only for a pending request. */
+  function renderCancelButton(request) {
+    if (!request || request.status !== "pending") return "";
+    return '<button type="button" class="btn btn-danger-outline" data-cancel-id="' + esc(request.id) +
+      '" aria-label="Cancel request for ' + esc(request.start_date) + '">Cancel request</button>';
+  }
+
+  function cancelRequest(id) {
+    return apiJson("/api/leave/" + id + "/cancel", { method: "POST" });
+  }
+
+  /* Confirmation dialog; resolves true when the user confirms, false otherwise. */
+  function confirmCancel() {
+    return new Promise(function (resolve) {
+      var overlay = document.createElement("div");
+      overlay.className = "dialog-overlay";
+      overlay.innerHTML =
+        '<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="cancel-dialog-title">' +
+        '<h3 id="cancel-dialog-title">Cancel this request?</h3>' +
+        "<p>Your manager will no longer see it and the days go back to your balance.</p>" +
+        '<div class="actions">' +
+        '<button type="button" class="btn btn-secondary" data-dialog="keep">Keep request</button>' +
+        '<button type="button" class="btn btn-danger" data-dialog="confirm">Yes, cancel it</button>' +
+        "</div></div>";
+      function close(result) { overlay.remove(); resolve(result); }
+      overlay.querySelector('[data-dialog="keep"]').addEventListener("click", function () { close(false); });
+      overlay.querySelector('[data-dialog="confirm"]').addEventListener("click", function () { close(true); });
+      document.body.appendChild(overlay);
+      overlay.querySelector('[data-dialog="keep"]').focus();
+    });
+  }
+
+  /* One delegated click handler for every Cancel button inside container.
+     onCancelled(updatedRequest) lets the host list refresh itself. */
+  function bindCancelButtons(container, onCancelled) {
+    container.addEventListener("click", async function (ev) {
+      var btn = ev.target.closest && ev.target.closest("[data-cancel-id]");
+      if (!btn || !container.contains(btn)) return;
+      var id = Number(btn.getAttribute("data-cancel-id"));
+      if (!(await confirmCancel())) return;
+      btn.disabled = true;
+      try {
+        var updated = await cancelRequest(id);
+        showToast("Request cancelled");
+        if (onCancelled) onCancelled(updated);
+      } catch (err) {
+        btn.disabled = false;
+        showToast(err.message, "error");
+      }
+    });
+  }
+
   /* ---------- Login and home ---------- */
 
   function renderLogin(notice) {
@@ -446,7 +500,9 @@
     renderEmptyState: renderEmptyState, renderApprovalCard: renderApprovalCard, renderApprovalsList: renderApprovalsList,
     decideRequest: decideRequest, loadApprovalsPage: loadApprovalsPage, showApprovals: showApprovals,
     showLeave: showLeave, hideLeave: hideLeave,
-    countWorkingDays: countWorkingDays, validateForm: validateForm, toastMessage: toastMessage
+    countWorkingDays: countWorkingDays, validateForm: validateForm, toastMessage: toastMessage,
+    renderCancelButton: renderCancelButton, cancelRequest: cancelRequest, confirmCancel: confirmCancel,
+    bindCancelButtons: bindCancelButtons
   };
   if (typeof module !== "undefined" && module.exports) module.exports = exported;
   if (typeof window !== "undefined") {
