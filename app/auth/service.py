@@ -66,7 +66,7 @@ def get_user_by_token(token: str) -> sqlite3.Row | None:
     conn = get_connection()
     try:
         return conn.execute(
-            "SELECT u.id, u.username, u.full_name, u.role FROM tokens t "
+            "SELECT u.id, u.username, u.full_name, u.role, u.manager_id FROM tokens t "
             "JOIN users u ON u.id = t.user_id WHERE t.token = ?",
             (token,),
         ).fetchone()
