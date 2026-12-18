@@ -1,0 +1,84 @@
+import sqlite3
+from datetime import date, timedelta
+from typing import Dict, Optional
+
+
+def parse_date(value: Optional[str]) -> Optional[date]:
+    if not value:
+        return None
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        return None
+
+
+def working_days(start: date, end: date) -> int:
+    """Count Monday-Friday days between start and end, inclusive."""
+    count = 0
+    current = start
+    while current <= end:
+        if current.weekday() < 5:
+            count += 1
+        current += timedelta(days=1)
+    return count
+
+
+def used_days(conn: sqlite3.Connection, user_id: int) -> int:
+    row = conn.execute(
+        "SELECT COALESCE(SUM(days), 0) AS used FROM leave_requests "
+        "WHERE user_id = ? AND status IN ('pending', 'approved')",
+        (user_id,),
+    ).fetchone()
+    return int(row["used"])
+
+
+def remaining_balance(conn: sqlite3.Connection, user: dict) -> int:
+    return int(user["annual_allowance"]) - used_days(conn, user["id"])
+
+
+def validate(payload: dict) -> Dict[str, str]:
+    errors: Dict[str, str] = {}
+    start = parse_date(payload.get("start_date"))
+    end = parse_date(payload.get("end_date"))
+    if not payload.get("start_date"):
+        errors["start_date"] = "Start date is required"
+    elif start is None:
+        errors["start_date"] = "Start date must be a valid date"
+    if not payload.get("end_date"):
+        errors["end_date"] = "End date is required"
+    elif end is None:
+        errors["end_date"] = "End date must be a valid date"
+    if not (payload.get("reason") or "").strip():
+        errors["reason"] = "Reason is required"
+    if start and end and end < start:
+        errors["end_date"] = "End date must be on or after the start date"
+    return errors
+
+
+def create_leave_request(conn: sqlite3.Connection, user: dict, payload: dict) -> dict:
+    """Returns the created request. Raises ValueError(errors dict) on failure."""
+    errors = validate(payload)
+    if errors:
+        raise ValueError(errors)
+    start = parse_date(payload["start_date"])
+    end = parse_date(payload["end_date"])
+    days = working_days(start, end)
+    remaining = remaining_balance(conn, user)
+    if days > remaining:
+        raise ValueError(
+            {"balance": f"Insufficient leave balance: {days} working days requested, {remaining} remaining"}
+        )
+    cur = conn.execute(
+        "INSERT INTO leave_requests (user_id, start_date, end_date, days, reason, status) "
+        "VALUES (?, ?, ?, ?, ?, 'pending')",
+        (user["id"], start.isoformat(), end.isoformat(), days, payload["reason"].strip()),
+    )
+    conn.commit()
+    return {
+        "id": cur.lastrowid,
+        "start_date": start.isoformat(),
+        "end_date": end.isoformat(),
+        "days": days,
+        "reason": payload["reason"].strip(),
+        "status": "pending",
+    }

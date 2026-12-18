@@ -1,6 +1,6 @@
 # Leaf Leave: Leave Management
 
-A small leave management app: employees and managers sign in and land on a role-appropriate home screen. Managers also get a Team approvals page to approve or reject their direct reports' pending requests. Built with FastAPI, SQLite and a plain JavaScript frontend.
+A small leave management app: employees and managers sign in and land on a role-appropriate home screen. Employees can apply for leave (US-02). Built with FastAPI, SQLite and a plain JavaScript frontend.
 
 ## Setup
 
@@ -19,7 +19,7 @@ cd code
 uvicorn app.main:app --reload --port 8000
 ```
 
-Open http://localhost:8000. The SQLite database (`leave.db`) is created and seeded on first start. Set `LEAVE_DB_PATH` (or `LEAVE_DB`) to use a different file.
+Open http://localhost:8000. The SQLite database (`leave.db`) is created and seeded on first start. Set `LEAVE_DB_PATH` to use a different file. The page and API share one origin, so no proxy is needed.
 
 Demo accounts:
 
@@ -28,17 +28,7 @@ Demo accounts:
 | Employee | `employee` | `employee123` |
 | Manager | `manager` | `manager123` |
 
-Team demo data (password `demo1234`) used by the approvals page:
-
-| Username | Role | Reports to |
-|---|---|---|
-| `senior` | manager | none |
-| `maya` | manager | senior |
-| `omar` | manager | senior |
-| `alice`, `bob` | employee | maya |
-| `carol` | employee | omar |
-
-The Team approvals page uses the login session token (falling back to a bearer token in `localStorage` key `token`).
+The employee also has the bearer token `demo-token` (20-day allowance), seeded unless `SEED_DEMO=0`.
 
 ## Test
 

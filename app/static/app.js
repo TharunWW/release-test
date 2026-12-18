@@ -1,4 +1,4 @@
-/* Leaf Leave frontend: login, role-based home, Team approvals (managers), sign out. */
+/* Leaf Leave frontend: login, role-based home, Team approvals (managers), apply for leave, sign out. */
 (function () {
   var TOKEN_KEY = "leave_token";
   var USER_KEY = "leave_user";
@@ -27,6 +27,34 @@
   function clearSession() {
     sessionStorage.removeItem(TOKEN_KEY);
     sessionStorage.removeItem(USER_KEY);
+  }
+
+  /* ---------- Apply-for-leave pure helpers (US-02) ---------- */
+  function countWorkingDays(start, end) {
+    var s = new Date(start + "T00:00:00Z");
+    var e = new Date(end + "T00:00:00Z");
+    if (isNaN(s) || isNaN(e) || e < s) return 0;
+    var n = 0;
+    for (var d = new Date(s); d <= e; d.setUTCDate(d.getUTCDate() + 1)) {
+      var wd = d.getUTCDay();
+      if (wd !== 0 && wd !== 6) n++;
+    }
+    return n;
+  }
+
+  function validateForm(v) {
+    var errors = {};
+    if (!v.start_date) errors.start_date = "Start date is required";
+    if (!v.end_date) errors.end_date = "End date is required";
+    if (!v.reason || !v.reason.trim()) errors.reason = "Reason is required";
+    if (v.start_date && v.end_date && v.end_date < v.start_date) {
+      errors.end_date = "End date must be on or after the start date";
+    }
+    return errors;
+  }
+
+  function toastMessage(request) {
+    return "Request submitted: " + request.days + " working day" + (request.days === 1 ? "" : "s") + " · " + request.status;
   }
 
   /* Fetch wrapper: adds the bearer token and sends the user to login on 401. */
@@ -176,6 +204,7 @@
   /* ---------- Login and home ---------- */
 
   function renderLogin(notice) {
+    hideLeave();
     root().innerHTML =
       '<div class="login-layout">' +
       '<aside class="login-brand">' +
@@ -246,11 +275,15 @@
   function navFor(user) {
     var items = [{ key: "home", label: "Home", icon: HOME_ICON, current: true }];
     if (user.role === "manager") items.push({ key: "approvals", label: "Approvals", icon: CAL_ICON });
-    else items.push({ key: "leave", label: "My leave", icon: CAL_ICON });
+    else {
+      items.push({ key: "leave-list", label: "My leave", icon: CAL_ICON });
+      items.push({ key: "leave", label: "Apply for leave", icon: CAL_ICON });
+    }
     return items;
   }
 
   function renderHome() {
+    hideLeave();
     var user = getUser();
     if (!user || !getToken()) return renderLogin();
     var isManager = user.role === "manager";
@@ -282,11 +315,27 @@
     if (homeLink) homeLink.addEventListener("click", function (e) { e.preventDefault(); renderHome(); });
     var approvalsLink = document.querySelector('.nav a[data-nav="approvals"]');
     if (approvalsLink) approvalsLink.addEventListener("click", function (e) { e.preventDefault(); showApprovals(); });
+    var leaveLink = root().querySelector('[data-nav="leave"]');
+    if (leaveLink) leaveLink.addEventListener("click", function (ev) { ev.preventDefault(); showLeave(); });
   }
 
   function signOut() {
     clearSession();
     renderLogin();
+  }
+
+  /* The apply-for-leave view lives beside #app in index.html. */
+  function showLeave() {
+    var view = document.getElementById("leave-view");
+    if (!view) return;
+    root().classList.add("hidden");
+    view.classList.remove("hidden");
+  }
+  function hideLeave() {
+    var view = typeof document !== "undefined" && document.getElementById("leave-view");
+    if (!view) return;
+    view.classList.add("hidden");
+    root().classList.remove("hidden");
   }
 
   /* Start: validate any stored session against the server, otherwise show login. */
@@ -301,14 +350,108 @@
     }).catch(function () {});
   }
 
+  /* ---------- Apply-for-leave form wiring (US-02) ---------- */
+  function wireLeave() {
+    var form = document.getElementById("leave-form");
+    if (!form) return;
+    var fields = ["start_date", "end_date", "reason"];
+
+    function leaveToken() {
+      return getToken() || "demo-token";
+    }
+    function field(name) { return document.getElementById(name); }
+    function values() {
+      return {
+        start_date: field("start_date").value,
+        end_date: field("end_date").value,
+        reason: field("reason").value
+      };
+    }
+    function showErrors(errors) {
+      fields.forEach(function (f) {
+        document.getElementById(f + "-error").textContent = errors[f] || "";
+        field(f).setAttribute("aria-invalid", errors[f] ? "true" : "false");
+      });
+    }
+    function toast(text, isError) {
+      var el = document.createElement("div");
+      el.className = "toast" + (isError ? " toast-error" : "");
+      el.textContent = text;
+      document.getElementById("toasts").appendChild(el);
+      setTimeout(function () { el.remove(); }, 4000);
+    }
+    function updateSummary() {
+      var v = values();
+      var box = document.getElementById("days-summary");
+      if (v.start_date && v.end_date && v.end_date >= v.start_date) {
+        var n = countWorkingDays(v.start_date, v.end_date);
+        box.textContent = "📅 " + n + " working day" + (n === 1 ? "" : "s") + " will be requested";
+        box.hidden = false;
+      } else {
+        box.hidden = true;
+      }
+    }
+
+    ["start_date", "end_date"].forEach(function (f) { field(f).addEventListener("change", updateSummary); });
+    fields.forEach(function (f) {
+      field(f).addEventListener("blur", function () { showErrors(validateForm(values())); });
+    });
+    form.addEventListener("reset", function () {
+      showErrors({});
+      document.getElementById("form-error").hidden = true;
+      document.getElementById("days-summary").hidden = true;
+    });
+    var back = document.getElementById("leave-back");
+    if (back) back.addEventListener("click", function (ev) { ev.preventDefault(); renderHome(); });
+
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var banner = document.getElementById("form-error");
+      banner.hidden = true;
+      var errors = validateForm(values());
+      showErrors(errors);
+      if (Object.keys(errors).length) return;
+      var btn = document.getElementById("submit-btn");
+      btn.disabled = true;
+      fetch("/api/leave", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + leaveToken() },
+        body: JSON.stringify(values())
+      })
+        .then(function (res) { return res.json().then(function (body) { return { ok: res.ok, body: body }; }); })
+        .then(function (r) {
+          if (r.ok) {
+            toast(toastMessage(r.body), false);
+            form.reset();
+            return;
+          }
+          var detail = r.body.detail;
+          if (typeof detail === "object" && detail) {
+            showErrors(detail);
+            if (detail.balance) { banner.textContent = "⚠️ " + detail.balance; banner.hidden = false; }
+          } else {
+            banner.textContent = "⚠️ " + (detail || "Something went wrong. Please try again.");
+            banner.hidden = false;
+          }
+        })
+        .catch(function () {
+          toast("Could not reach the server. Check your connection and retry.", true);
+        })
+        .then(function () { btn.disabled = false; });
+    });
+  }
+
   var exported = {
     init: init, renderLogin: renderLogin, renderHome: renderHome, api: api, signOut: signOut, onLoginSubmit: onLoginSubmit,
     renderEmptyState: renderEmptyState, renderApprovalCard: renderApprovalCard, renderApprovalsList: renderApprovalsList,
     decideRequest: decideRequest, loadApprovalsPage: loadApprovalsPage, showApprovals: showApprovals,
+    showLeave: showLeave, hideLeave: hideLeave,
+    countWorkingDays: countWorkingDays, validateForm: validateForm, toastMessage: toastMessage
   };
   if (typeof module !== "undefined" && module.exports) module.exports = exported;
   if (typeof window !== "undefined") {
     window.LeaveApp = exported;
+    wireLeave();
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
     else if (!(typeof process !== "undefined" && process.env && process.env.VITEST)) init();
   }

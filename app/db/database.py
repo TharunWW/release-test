@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS leave_requests (
     status TEXT NOT NULL DEFAULT 'pending'
         CHECK (status IN ('pending', 'approved', 'rejected', 'cancelled')),
     manager_comment TEXT NULL,
-    created_at TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     decided_at TEXT NULL
 );
 """
@@ -41,6 +41,8 @@ DEMO_USERS = [
     ("employee", "employee123", "Eva Employee", "employee"),
     ("manager", "manager123", "Max Manager", "manager"),
 ]
+
+DEMO_TOKEN = "demo-token"
 
 
 def utc_now() -> str:
@@ -53,6 +55,9 @@ def get_db_path() -> str:
         or os.environ.get("LEAVE_DB_PATH")
         or os.path.abspath(DEFAULT_DB_PATH)
     )
+
+
+db_path = get_db_path  # name used by the leave service
 
 
 def get_connection(db_path: str | None = None) -> sqlite3.Connection:
@@ -70,7 +75,7 @@ def get_conn() -> sqlite3.Connection:
     return conn
 
 
-def init_db(db_path: str | None = None) -> None:
+def init_db(db_path: str | None = None, seed_demo: bool = True) -> None:
     """Create tables and seed demo users if they do not exist yet."""
     from app.auth.service import hash_password
 
@@ -87,6 +92,14 @@ def init_db(db_path: str | None = None) -> None:
                     "VALUES (?, ?, ?, ?)",
                     (username, hash_password(password), full_name, role),
                 )
+        if seed_demo:
+            employee = conn.execute(
+                "SELECT id FROM users WHERE username = 'employee'"
+            ).fetchone()
+            conn.execute(
+                "INSERT OR IGNORE INTO tokens (token, user_id) VALUES (?, ?)",
+                (DEMO_TOKEN, employee["id"]),
+            )
         conn.commit()
     finally:
         conn.close()

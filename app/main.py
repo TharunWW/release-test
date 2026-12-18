@@ -7,12 +7,13 @@ from fastapi.staticfiles import StaticFiles
 from app.approvals.router import router as approvals_router
 from app.auth.router import router as auth_router
 from app.db.database import init_db, seed_demo_data
+from app.leave.router import router as leave_router
 
 STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
 
 
 def create_app() -> FastAPI:
-    init_db()
+    init_db(seed_demo=os.environ.get("SEED_DEMO", "1") == "1")
     seed_demo_data()
     app = FastAPI(title="Leave Management")
 
@@ -22,6 +23,7 @@ def create_app() -> FastAPI:
 
     app.include_router(auth_router)
     app.include_router(approvals_router)
+    app.include_router(leave_router)
 
     if os.path.isdir(STATIC_DIR):
         app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
