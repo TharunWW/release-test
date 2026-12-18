@@ -11,6 +11,7 @@ const appPath = path.join(here, "..", "app.js");
 const html = fs.readFileSync(path.join(here, "..", "index.html"), "utf8");
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
+const el = (id) => document.getElementById(id);
 
 function load() {
   delete require.cache[appPath];
@@ -18,15 +19,19 @@ function load() {
 }
 
 function fill(start, end, reason) {
-  const f = document.getElementById("leave-form");
-  f.start_date.value = start;
-  f.end_date.value = end;
-  f.reason.value = reason;
-  return f;
+  el("start_date").value = start;
+  el("end_date").value = end;
+  el("reason").value = reason;
+  return {
+    start_date: el("start_date"),
+    end_date: el("end_date"),
+    reason: el("reason"),
+    form: el("leave-form")
+  };
 }
 
 function submit() {
-  document.getElementById("leave-form").dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+  el("leave-form").dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
 }
 
 function mockFetch(ok, body) {
@@ -35,7 +40,10 @@ function mockFetch(ok, body) {
 
 describe("apply leave page behaviour", () => {
   beforeEach(() => {
-    document.body.innerHTML = html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>")).replace(/<script[^>]*><\/script>/, "");
+    const start = html.indexOf("<body>") + 6;
+    document.body.innerHTML = html
+      .slice(start, html.indexOf("</body>"))
+      .replace(/<script[^>]*><\/script>/, "");
     load();
   });
   afterEach(() => {
@@ -45,7 +53,7 @@ describe("apply leave page behaviour", () => {
   it("US2-AC1 shows live working-day summary and hides it for a bad range", () => {
     const f = fill("2030-01-07", "2030-01-11", "x");
     f.end_date.dispatchEvent(new Event("change"));
-    const box = document.getElementById("days-summary");
+    const box = el("days-summary");
     expect(box.hidden).toBe(false);
     expect(box.textContent).toContain("5 working days");
     fill("2030-01-07", "2030-01-07", "x").end_date.dispatchEvent(new Event("change"));
@@ -58,9 +66,9 @@ describe("apply leave page behaviour", () => {
     mockFetch(true, {});
     const f = fill("", "", "");
     f.reason.dispatchEvent(new Event("blur"));
-    expect(document.getElementById("reason-error").textContent).toMatch(/required/);
+    expect(el("reason-error").textContent).toMatch(/required/);
     submit();
-    expect(document.getElementById("start_date-error").textContent).toMatch(/required/);
+    expect(el("start_date-error").textContent).toMatch(/required/);
     expect(f.start_date.getAttribute("aria-invalid")).toBe("true");
     expect(global.fetch).not.toHaveBeenCalled();
   });
@@ -76,7 +84,7 @@ describe("apply leave page behaviour", () => {
     expect(opts.headers.Authorization).toBe("Bearer demo-token");
     expect(document.querySelector(".toast").textContent).toContain("5 working days · Pending");
     expect(f.reason.value).toBe("");
-    expect(document.getElementById("submit-btn").disabled).toBe(false);
+    expect(el("submit-btn").disabled).toBe(false);
   });
 
   it("US2-AC4 balance error is shown in the banner", async () => {
@@ -85,7 +93,7 @@ describe("apply leave page behaviour", () => {
     submit();
     await flush();
     await flush();
-    const banner = document.getElementById("form-error");
+    const banner = el("form-error");
     expect(banner.hidden).toBe(false);
     expect(banner.textContent).toContain("Insufficient leave balance");
   });
@@ -96,7 +104,7 @@ describe("apply leave page behaviour", () => {
     submit();
     await flush();
     await flush();
-    expect(document.getElementById("form-error").textContent).toContain("Nope");
+    expect(el("form-error").textContent).toContain("Nope");
   });
 
   it("US2-AC3 field errors from the server are shown inline", async () => {
@@ -105,7 +113,7 @@ describe("apply leave page behaviour", () => {
     submit();
     await flush();
     await flush();
-    expect(document.getElementById("reason-error").textContent).toBe("Reason is required");
+    expect(el("reason-error").textContent).toBe("Reason is required");
   });
 
   it("network failure shows an error toast", async () => {
@@ -120,10 +128,10 @@ describe("apply leave page behaviour", () => {
   it("reset clears errors, banner and summary", () => {
     const f = fill("", "", "");
     submit();
-    document.getElementById("form-error").hidden = false;
-    f.dispatchEvent(new Event("reset"));
-    expect(document.getElementById("start_date-error").textContent).toBe("");
-    expect(document.getElementById("form-error").hidden).toBe(true);
-    expect(document.getElementById("days-summary").hidden).toBe(true);
+    el("form-error").hidden = false;
+    f.form.dispatchEvent(new Event("reset"));
+    expect(el("start_date-error").textContent).toBe("");
+    expect(el("form-error").hidden).toBe(true);
+    expect(el("days-summary").hidden).toBe(true);
   });
 });
