@@ -1,4 +1,4 @@
-/* Leaf Leave frontend: login, role-based home, Team approvals (managers), apply for leave, sign out. */
+/* Leaf Leave frontend: login, role-based home, Team approvals (managers), apply for leave, my leave history, sign out. */
 (function () {
   var TOKEN_KEY = "leave_token";
   var USER_KEY = "leave_user";
@@ -201,6 +201,104 @@
     return loadApprovalsPage(content.querySelector("#approvals-page"));
   }
 
+  /* ---------- My leave history (US-05) ---------- */
+
+  var HISTORY_FILTERS = [
+    { key: "", label: "All" },
+    { key: "pending", label: "Pending" },
+    { key: "approved", label: "Approved" },
+    { key: "rejected", label: "Rejected" },
+    { key: "cancelled", label: "Cancelled" },
+  ];
+  var STATUS_META = {
+    pending: { icon: "\u25F7", label: "Pending" },
+    approved: { icon: "\u2713", label: "Approved" },
+    rejected: { icon: "\u2715", label: "Rejected" },
+    cancelled: { icon: "\u2298", label: "Cancelled" },
+  };
+
+  function statusChip(status) {
+    var m = STATUS_META[status] || { icon: "", label: status };
+    return '<span class="chip chip-' + esc(status) + '"><span aria-hidden="true">' + m.icon + "</span> " + esc(m.label) + "</span>";
+  }
+
+  function renderHistoryEmpty(filter) {
+    if (filter) {
+      return '<div class="card empty" data-testid="history-empty">' + CAL_ICON +
+        "<h3>No " + esc(filter) + " requests</h3>" +
+        '<p class="muted">Try another filter to see the rest of your requests.</p></div>';
+    }
+    return '<div class="card empty" data-testid="history-empty">' + CAL_ICON +
+      "<h3>No leave requests yet</h3>" +
+      '<p class="muted">When you apply for time off, your requests and their outcomes will be listed here.</p>' +
+      '<button class="btn btn-primary" type="button" data-action="apply">Apply for leave</button></div>';
+  }
+
+  function renderHistoryTable(items) {
+    var rows = items.map(function (r) {
+      return '<tr data-request-id="' + r.id + '">' +
+        "<td>" + esc(r.start_date === r.end_date ? r.start_date : r.start_date + " to " + r.end_date) + "</td>" +
+        "<td>" + esc(r.days) + "</td>" +
+        "<td>" + esc(r.reason) + "</td>" +
+        "<td>" + statusChip(r.status) + "</td>" +
+        '<td class="history-comment">' + (r.manager_comment ? esc(r.manager_comment) : '<span class="muted">\u2014</span>') + "</td></tr>";
+    }).join("");
+    return '<div class="card table-card"><table class="history-table">' +
+      "<thead><tr><th>Dates</th><th>Working days</th><th>Reason</th><th>Status</th><th>Manager comment</th></tr></thead>" +
+      "<tbody>" + rows + "</tbody></table></div>";
+  }
+
+  function renderHistoryList(container, items, filter) {
+    if (!items.length) {
+      container.innerHTML = renderHistoryEmpty(filter);
+      var apply = container.querySelector('[data-action="apply"]');
+      if (apply) apply.addEventListener("click", function () { showLeave(); });
+      return;
+    }
+    container.innerHTML = renderHistoryTable(items);
+  }
+
+  async function loadHistory(page, filter) {
+    var list = page.querySelector("#history-list");
+    list.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+    page.querySelectorAll("[data-filter]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-filter") === filter ? "true" : "false");
+    });
+    try {
+      var items = await apiJson("/api/leave" + (filter ? "?status=" + encodeURIComponent(filter) : ""));
+      renderHistoryList(list, items, filter);
+    } catch (err) {
+      list.innerHTML = '<div class="alert" role="alert">' + esc(err.message) +
+        (err.status === 401 ? " Please sign in again." : " Try refreshing the page.") + "</div>";
+    }
+  }
+
+  function loadHistoryPage(container) {
+    container.innerHTML =
+      '<div class="page-header"><h1>My leave</h1>' +
+      '<p class="muted">Every request you have made, newest first, with the decision and any manager comment.</p></div>' +
+      '<div class="filter-chips" role="group" aria-label="Filter by status">' +
+      HISTORY_FILTERS.map(function (f) {
+        return '<button type="button" class="filter-chip" data-filter="' + f.key + '" aria-pressed="false">' + f.label + "</button>";
+      }).join("") + "</div>" +
+      '<div id="history-list"></div>';
+    container.querySelectorAll("[data-filter]").forEach(function (b) {
+      b.addEventListener("click", function () { loadHistory(container, b.getAttribute("data-filter")); });
+    });
+    return loadHistory(container, "");
+  }
+
+  function showHistory() {
+    var content = document.querySelector(".content");
+    if (!content) return;
+    content.innerHTML = '<div id="history-page"></div>';
+    document.querySelectorAll(".nav a").forEach(function (a) {
+      if (a.getAttribute("data-nav") === "leave-list") a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+    return loadHistoryPage(content.querySelector("#history-page"));
+  }
+
   /* ---------- Login and home ---------- */
 
   function renderLogin(notice) {
@@ -315,6 +413,8 @@
     if (homeLink) homeLink.addEventListener("click", function (e) { e.preventDefault(); renderHome(); });
     var approvalsLink = document.querySelector('.nav a[data-nav="approvals"]');
     if (approvalsLink) approvalsLink.addEventListener("click", function (e) { e.preventDefault(); showApprovals(); });
+    var historyLink = document.querySelector('.nav a[data-nav="leave-list"]');
+    if (historyLink) historyLink.addEventListener("click", function (e) { e.preventDefault(); showHistory(); });
     var leaveLink = root().querySelector('[data-nav="leave"]');
     if (leaveLink) leaveLink.addEventListener("click", function (ev) { ev.preventDefault(); showLeave(); });
   }
@@ -445,6 +545,7 @@
     init: init, renderLogin: renderLogin, renderHome: renderHome, api: api, signOut: signOut, onLoginSubmit: onLoginSubmit,
     renderEmptyState: renderEmptyState, renderApprovalCard: renderApprovalCard, renderApprovalsList: renderApprovalsList,
     decideRequest: decideRequest, loadApprovalsPage: loadApprovalsPage, showApprovals: showApprovals,
+    renderHistoryList: renderHistoryList, loadHistoryPage: loadHistoryPage, showHistory: showHistory, statusChip: statusChip,
     showLeave: showLeave, hideLeave: hideLeave,
     countWorkingDays: countWorkingDays, validateForm: validateForm, toastMessage: toastMessage
   };
