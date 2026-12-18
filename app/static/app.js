@@ -32,21 +32,26 @@
   if (typeof document === "undefined") return;
 
   var form = document.getElementById("leave-form");
+  if (!form) return;
   var fields = ["start_date", "end_date", "reason"];
   var token = localStorage.getItem("token") || "demo-token";
 
+  function field(name) {
+    return document.getElementById(name);
+  }
+
   function values() {
     return {
-      start_date: form.start_date.value,
-      end_date: form.end_date.value,
-      reason: form.reason.value
+      start_date: field("start_date").value,
+      end_date: field("end_date").value,
+      reason: field("reason").value
     };
   }
 
   function showErrors(errors) {
     fields.forEach(function (f) {
       document.getElementById(f + "-error").textContent = errors[f] || "";
-      form[f].setAttribute("aria-invalid", errors[f] ? "true" : "false");
+      field(f).setAttribute("aria-invalid", errors[f] ? "true" : "false");
     });
   }
 
@@ -70,9 +75,9 @@
     }
   }
 
-  ["start_date", "end_date"].forEach(function (f) { form[f].addEventListener("change", updateSummary); });
+  ["start_date", "end_date"].forEach(function (f) { field(f).addEventListener("change", updateSummary); });
   fields.forEach(function (f) {
-    form[f].addEventListener("blur", function () { showErrors(validateForm(values())); });
+    field(f).addEventListener("blur", function () { showErrors(validateForm(values())); });
   });
   form.addEventListener("reset", function () {
     showErrors({});
