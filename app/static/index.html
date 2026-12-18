@@ -1,31 +1,14 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Leave Management</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap">
-  <link rel="stylesheet" href="/tokens.css">
-  <link rel="stylesheet" href="/styles.css">
+  <title>Leaf Leave · Time off made simple</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="shell">
-    <aside class="sidebar">
-      <div class="brand"><span class="brand-mark"></span>Leaf Leave</div>
-      <nav class="nav" id="nav">
-        <a href="#/approvals" id="nav-approvals" class="active">&#10003; Approvals</a>
-      </nav>
-    </aside>
-    <div class="main">
-      <header class="topbar">
-        <h1 id="page-title">Team approvals</h1>
-        <div class="user"><span id="user-name"></span><span class="role-chip" id="user-role"></span></div>
-      </header>
-      <main class="content" id="page"></main>
-    </div>
-  </div>
-  <div class="toast-host" id="toast-host" aria-live="polite"></div>
-  <script src="/app.js"></script>
+  <div id="app"></div>
+  <script src="app.js"></script>
 </body>
 </html>

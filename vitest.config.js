@@ -1,6 +1,8 @@
-module.exports = {
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
   test: {
     environment: "jsdom",
-    include: ["app/static/tests/**/*.test.js"],
+    include: ["tests/**/*.test.js", "app/static/tests/**/*.test.js"],
   },
-};
+});

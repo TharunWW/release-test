@@ -1,7 +1,8 @@
 {
   "name": "leave-management-frontend-tests",
-  "private": true,
   "version": "1.0.0",
+  "private": true,
+  "description": "Frontend tests for the Leave Management app",
   "scripts": {
     "test": "vitest run"
   },

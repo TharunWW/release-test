@@ -1,64 +1,96 @@
+"""Password hashing, bearer tokens and role-based access helpers."""
 import hashlib
 import hmac
-import os
 import secrets
-from typing import Callable
+import sqlite3
 
 from fastapi import Depends, Header, HTTPException
 
-from app.db.database import get_conn, utc_now
+from app.db.database import get_connection
 
-PBKDF2_ROUNDS = 120_000
+PBKDF2_ITERATIONS = 200_000
 
 
 def hash_password(password: str) -> str:
-    salt = os.urandom(16)
-    digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, PBKDF2_ROUNDS)
-    return f"{salt.hex()}${digest.hex()}"
+    salt = secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac(
+        "sha256", password.encode("utf-8"), salt, PBKDF2_ITERATIONS
+    )
+    return f"pbkdf2_sha256${PBKDF2_ITERATIONS}${salt.hex()}${digest.hex()}"
 
 
 def verify_password(password: str, stored: str) -> bool:
-    salt_hex, digest_hex = stored.split("$", 1)
-    digest = hashlib.pbkdf2_hmac("sha256", password.encode(), bytes.fromhex(salt_hex), PBKDF2_ROUNDS)
+    try:
+        _, iterations, salt_hex, digest_hex = stored.split("$")
+        digest = hashlib.pbkdf2_hmac(
+            "sha256",
+            password.encode("utf-8"),
+            bytes.fromhex(salt_hex),
+            int(iterations),
+        )
+    except (ValueError, TypeError):
+        return False
     return hmac.compare_digest(digest.hex(), digest_hex)
+
+
+def authenticate(username: str, password: str) -> sqlite3.Row | None:
+    """Return the user row when credentials are valid, otherwise None."""
+    conn = get_connection()
+    try:
+        user = conn.execute(
+            "SELECT * FROM users WHERE username = ?", (username,)
+        ).fetchone()
+    finally:
+        conn.close()
+    if user is None:
+        # Spend comparable time so unknown users are not distinguishable.
+        verify_password(password, hash_password("dummy"))
+        return None
+    return user if verify_password(password, user["password_hash"]) else None
 
 
 def create_token(user_id: int) -> str:
     token = secrets.token_urlsafe(32)
-    conn = get_conn()
+    conn = get_connection()
     try:
         conn.execute(
-            "INSERT INTO tokens (token, user_id, created_at) VALUES (?,?,?)",
-            (token, user_id, utc_now()),
+            "INSERT INTO tokens (token, user_id) VALUES (?, ?)", (token, user_id)
         )
+        conn.commit()
     finally:
         conn.close()
     return token
 
 
-def get_current_user(authorization: str | None = Header(default=None)) -> dict:
-    """Resolve the bearer token to a user dict; 401 when missing or unknown."""
-    if not authorization or not authorization.lower().startswith("bearer "):
-        raise HTTPException(status_code=401, detail="Not authenticated")
-    token = authorization.split(" ", 1)[1].strip()
-    conn = get_conn()
+def get_user_by_token(token: str) -> sqlite3.Row | None:
+    conn = get_connection()
     try:
-        row = conn.execute(
-            "SELECT u.id, u.username, u.full_name, u.role, u.manager_id FROM tokens t"
-            " JOIN users u ON u.id = t.user_id WHERE t.token = ?",
+        return conn.execute(
+            "SELECT u.id, u.username, u.full_name, u.role, u.manager_id FROM tokens t "
+            "JOIN users u ON u.id = t.user_id WHERE t.token = ?",
             (token,),
         ).fetchone()
     finally:
         conn.close()
-    if row is None:
+
+
+def get_current_user(authorization: str | None = Header(default=None)) -> dict:
+    """401 when the bearer token is missing or invalid."""
+    scheme, _, token = (authorization or "").partition(" ")
+    if scheme.lower() != "bearer" or not token:
         raise HTTPException(status_code=401, detail="Not authenticated")
-    return dict(row)
+    user = get_user_by_token(token.strip())
+    if user is None:
+        raise HTTPException(status_code=401, detail="Invalid or expired session")
+    return dict(user)
 
 
-def require_role(role: str) -> Callable:
-    def dependency(user: dict = Depends(get_current_user)) -> dict:
-        if user["role"] != role:
-            raise HTTPException(status_code=403, detail=f"Only {role}s can do this")
+def require_role(*roles: str):
+    """Dependency factory: 403 when the signed-in user's role is not allowed."""
+
+    def checker(user: dict = Depends(get_current_user)) -> dict:
+        if user["role"] not in roles:
+            raise HTTPException(status_code=403, detail="Not permitted for your role")
         return user
 
-    return dependency
+    return checker

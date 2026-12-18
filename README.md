@@ -1,23 +1,34 @@
-# Leave Management App
+# Leaf Leave: Leave Management
 
-FastAPI + SQLite backend with a plain HTML/CSS/JS frontend.
+A small leave management app: employees and managers sign in and land on a role-appropriate home screen. Managers also get a Team approvals page to approve or reject their direct reports' pending requests. Built with FastAPI, SQLite and a plain JavaScript frontend.
 
 ## Setup
-```
+
+```bash
 cd code
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-npm install
+npm install                      # only needed for the frontend tests
 ```
 
 ## Run
-```
+
+```bash
+cd code
 uvicorn app.main:app --reload --port 8000
 ```
-Open http://localhost:8000. The database file `leave.db` is created and seeded on first start (override the path with `LEAVE_DB`).
 
-## Demo data (seeded)
-All demo accounts use the password `demo1234`.
+Open http://localhost:8000. The SQLite database (`leave.db`) is created and seeded on first start. Set `LEAVE_DB_PATH` (or `LEAVE_DB`) to use a different file.
+
+Demo accounts:
+
+| Role | Username | Password |
+|---|---|---|
+| Employee | `employee` | `employee123` |
+| Manager | `manager` | `manager123` |
+
+Team demo data (password `demo1234`) used by the approvals page:
 
 | Username | Role | Reports to |
 |---|---|---|
@@ -27,10 +38,12 @@ All demo accounts use the password `demo1234`.
 | `alice`, `bob` | employee | maya |
 | `carol` | employee | omar |
 
-Login is provided by US-1. Until then the Team approvals page reads a bearer token from `localStorage` key `token`.
+The Team approvals page uses the login session token (falling back to a bearer token in `localStorage` key `token`).
 
 ## Test
-```
-python -m pytest tests
-npm test
+
+```bash
+cd code
+pytest            # API tests
+npm test          # frontend tests (vitest)
 ```
