@@ -1,4 +1,4 @@
-/* Leaf Leave frontend: login, role-based home, sign out, apply for leave. */
+/* Leaf Leave frontend: login, role-based home, Team approvals (managers), apply for leave, sign out. */
 (function () {
   var TOKEN_KEY = "leave_token";
   var USER_KEY = "leave_user";
@@ -11,13 +11,15 @@
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
 
   function esc(s) {
-    return String(s).replace(/[&<>"']/g, function (c) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
 
   function root() { return document.getElementById("app"); }
-  function getToken() { return sessionStorage.getItem(TOKEN_KEY); }
+  function getToken() {
+    return sessionStorage.getItem(TOKEN_KEY) || window.localStorage.getItem("token");
+  }
   function getUser() {
     var raw = sessionStorage.getItem(USER_KEY);
     return raw ? JSON.parse(raw) : null;
@@ -69,6 +71,137 @@
       return res;
     });
   }
+
+  /* ---------- Team approvals (managers) ---------- */
+
+  /* JSON fetch used by the approvals page: throws Error with .status on failure. */
+  async function apiJson(path, options) {
+    options = options || {};
+    var res = await fetch(path, Object.assign({}, options, {
+      headers: Object.assign({
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + getToken(),
+      }, options.headers || {}),
+    }));
+    var data = null;
+    try { data = await res.json(); } catch (e) { /* no body */ }
+    if (!res.ok) {
+      var err = new Error((data && data.detail) || "Something went wrong");
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  function showToast(message, type) {
+    var host = document.getElementById("toast-host");
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "toast-host";
+      host.className = "toast-host";
+      host.setAttribute("aria-live", "polite");
+      document.body.appendChild(host);
+    }
+    var el = document.createElement("div");
+    el.className = "toast" + (type === "error" ? " toast-error" : "");
+    el.textContent = message;
+    host.appendChild(el);
+    setTimeout(function () { el.remove(); }, 4000);
+  }
+
+  function formatRange(r) {
+    var same = r.start_date === r.end_date;
+    var days = r.days + (r.days === 1 ? " working day" : " working days");
+    return (same ? r.start_date : r.start_date + " to " + r.end_date) + " \u00b7 " + days;
+  }
+
+  function renderEmptyState() {
+    return (
+      '<div class="card empty" data-testid="empty-state">' +
+      '<div class="empty-icon" aria-hidden="true">&#10003;</div>' +
+      "<h3>You're all caught up</h3>" +
+      "<p>No leave requests are waiting for your decision. New requests from your team will show up here.</p>" +
+      "</div>"
+    );
+  }
+
+  function renderApprovalCard(item) {
+    return (
+      '<article class="card" data-request-id="' + item.id + '">' +
+      '<div class="request-head"><div>' +
+      "<h3>" + esc(item.employee_name) + "</h3>" +
+      '<div class="meta">' + esc(formatRange(item)) + "</div></div>" +
+      '<span class="chip chip-pending">&#9719; Pending</span></div>' +
+      '<p class="reason">' + esc(item.reason) + "</p>" +
+      '<div class="field"><label for="comment-' + item.id + '">Comment (optional)</label>' +
+      '<textarea id="comment-' + item.id + '" maxlength="500" placeholder="Add a note for the employee"></textarea>' +
+      '<div class="help">The employee sees this with your decision.</div></div>' +
+      '<div class="actions">' +
+      '<button class="btn btn-primary" data-action="approved">Approve</button>' +
+      '<button class="btn btn-danger-outline" data-action="rejected">Reject</button>' +
+      "</div></article>"
+    );
+  }
+
+  function decideRequest(id, decision, comment) {
+    return apiJson("/api/approvals/" + id + "/decision", {
+      method: "POST",
+      body: JSON.stringify({ decision: decision, comment: comment || null }),
+    });
+  }
+
+  function renderApprovalsList(container, items) {
+    if (!items.length) {
+      container.innerHTML = renderEmptyState();
+      return;
+    }
+    container.innerHTML = items.map(renderApprovalCard).join("");
+    container.querySelectorAll("button[data-action]").forEach(function (btn) {
+      btn.addEventListener("click", async function () {
+        var card = btn.closest("[data-request-id]");
+        var id = Number(card.dataset.requestId);
+        var comment = card.querySelector("textarea").value.trim();
+        card.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
+        try {
+          await decideRequest(id, btn.dataset.action, comment);
+          showToast(btn.dataset.action === "approved" ? "Request approved" : "Request rejected");
+          items = items.filter(function (i) { return i.id !== id; });
+          renderApprovalsList(container, items);
+        } catch (err) {
+          card.querySelectorAll("button").forEach(function (b) { b.disabled = false; });
+          showToast(err.message, "error");
+        }
+      });
+    });
+  }
+
+  async function loadApprovalsPage(container) {
+    container.innerHTML =
+      '<div class="page-header"><h2>Pending requests</h2>' +
+      "<p>Decide your team's leave requests. Approving counts the days against the employee's balance.</p></div>" +
+      '<div id="approvals-list"><div class="skeleton"></div><div class="skeleton"></div></div>';
+    var list = container.querySelector("#approvals-list");
+    try {
+      var items = await apiJson("/api/approvals/pending");
+      renderApprovalsList(list, items);
+    } catch (err) {
+      list.innerHTML = '<div class="alert" role="alert">' + esc(err.message) +
+        (err.status === 401 ? " Please sign in again." : " Try refreshing the page.") + "</div>";
+    }
+  }
+
+  function showApprovals() {
+    var content = document.querySelector(".content");
+    if (!content) return;
+    content.innerHTML = '<div id="approvals-page"></div>';
+    document.querySelectorAll(".nav a").forEach(function (a) {
+      if (a.getAttribute("data-nav") === "approvals") a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+    return loadApprovalsPage(content.querySelector("#approvals-page"));
+  }
+
+  /* ---------- Login and home ---------- */
 
   function renderLogin(notice) {
     hideLeave();
@@ -140,11 +273,11 @@
   }
 
   function navFor(user) {
-    var items = [{ label: "Home", icon: HOME_ICON, current: true }];
-    if (user.role === "manager") items.push({ label: "Approvals", icon: CAL_ICON });
+    var items = [{ key: "home", label: "Home", icon: HOME_ICON, current: true }];
+    if (user.role === "manager") items.push({ key: "approvals", label: "Approvals", icon: CAL_ICON });
     else {
-      items.push({ label: "My leave", icon: CAL_ICON });
-      items.push({ label: "Apply for leave", icon: CAL_ICON, leave: true });
+      items.push({ key: "leave-list", label: "My leave", icon: CAL_ICON });
+      items.push({ key: "leave", label: "Apply for leave", icon: CAL_ICON });
     }
     return items;
   }
@@ -156,7 +289,7 @@
     var isManager = user.role === "manager";
     var initials = user.full_name.split(/\s+/).map(function (p) { return p[0]; }).slice(0, 2).join("").toUpperCase();
     var nav = navFor(user).map(function (i) {
-      return '<a href="#"' + (i.current ? ' aria-current="page"' : "") + (i.leave ? ' data-nav="leave"' : "") + ">" + i.icon + esc(i.label) + "</a>";
+      return '<a href="#" data-nav="' + i.key + '"' + (i.current ? ' aria-current="page"' : "") + ">" + i.icon + esc(i.label) + "</a>";
     }).join("");
     var body = isManager
       ? '<div class="card empty">' + CAL_ICON + "<h3>No requests waiting</h3><p class=\"muted\">When your team submits leave, requests to approve will appear here.</p></div>"
@@ -178,6 +311,10 @@
       (isManager ? "Here is what needs your attention." : "Here is your time off at a glance.") + "</p></div>" +
       body + "</main></div></div>";
     document.getElementById("signout").addEventListener("click", signOut);
+    var homeLink = document.querySelector('.nav a[data-nav="home"]');
+    if (homeLink) homeLink.addEventListener("click", function (e) { e.preventDefault(); renderHome(); });
+    var approvalsLink = document.querySelector('.nav a[data-nav="approvals"]');
+    if (approvalsLink) approvalsLink.addEventListener("click", function (e) { e.preventDefault(); showApprovals(); });
     var leaveLink = root().querySelector('[data-nav="leave"]');
     if (leaveLink) leaveLink.addEventListener("click", function (ev) { ev.preventDefault(); showLeave(); });
   }
@@ -220,7 +357,7 @@
     var fields = ["start_date", "end_date", "reason"];
 
     function leaveToken() {
-      return getToken() || localStorage.getItem("token") || "demo-token";
+      return getToken() || "demo-token";
     }
     function field(name) { return document.getElementById(name); }
     function values() {
@@ -306,6 +443,8 @@
 
   var exported = {
     init: init, renderLogin: renderLogin, renderHome: renderHome, api: api, signOut: signOut, onLoginSubmit: onLoginSubmit,
+    renderEmptyState: renderEmptyState, renderApprovalCard: renderApprovalCard, renderApprovalsList: renderApprovalsList,
+    decideRequest: decideRequest, loadApprovalsPage: loadApprovalsPage, showApprovals: showApprovals,
     showLeave: showLeave, hideLeave: hideLeave,
     countWorkingDays: countWorkingDays, validateForm: validateForm, toastMessage: toastMessage
   };

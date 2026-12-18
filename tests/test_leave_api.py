@@ -31,7 +31,7 @@ def post(client, **over):
 def test_US2_AC1_valid_request_is_pending_with_days(client):
     r = post(client)
     assert r.status_code == 201
-    assert r.json()["status"] == "Pending"
+    assert r.json()["status"] == "pending"
     assert r.json()["days"] == 3
 
 

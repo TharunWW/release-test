@@ -26,7 +26,7 @@ def working_days(start: date, end: date) -> int:
 def used_days(conn: sqlite3.Connection, user_id: int) -> int:
     row = conn.execute(
         "SELECT COALESCE(SUM(days), 0) AS used FROM leave_requests "
-        "WHERE user_id = ? AND status IN ('Pending', 'Approved')",
+        "WHERE user_id = ? AND status IN ('pending', 'approved')",
         (user_id,),
     ).fetchone()
     return int(row["used"])
@@ -70,7 +70,7 @@ def create_leave_request(conn: sqlite3.Connection, user: dict, payload: dict) ->
         )
     cur = conn.execute(
         "INSERT INTO leave_requests (user_id, start_date, end_date, days, reason, status) "
-        "VALUES (?, ?, ?, ?, ?, 'Pending')",
+        "VALUES (?, ?, ?, ?, ?, 'pending')",
         (user["id"], start.isoformat(), end.isoformat(), days, payload["reason"].strip()),
     )
     conn.commit()
@@ -80,5 +80,5 @@ def create_leave_request(conn: sqlite3.Connection, user: dict, payload: dict) ->
         "end_date": end.isoformat(),
         "days": days,
         "reason": payload["reason"].strip(),
-        "status": "Pending",
+        "status": "pending",
     }
