@@ -13,6 +13,8 @@ def apply_for_leave(payload: dict, user: dict = Depends(get_current_user)):
     try:
         return service.create_leave_request(conn, user, payload)
     except ValueError as exc:
-        raise HTTPException(status_code=422, detail=exc.args[0])
+        detail = exc.args[0]
+        code = 409 if isinstance(detail, dict) and "overlap" in detail else 422
+        raise HTTPException(status_code=code, detail=detail)
     finally:
         conn.close()
