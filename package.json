@@ -1,0 +1,13 @@
+{
+  "name": "leave-management-frontend-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Frontend tests for the Leave Management app",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "jsdom": "^24.0.0",
+    "vitest": "^1.6.0"
+  }
+}
