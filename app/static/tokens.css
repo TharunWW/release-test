@@ -1,43 +1,63 @@
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600&display=swap");
+/* Design tokens: the only place raw colours, type, radii and shadows are defined. */
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap");
 
 :root {
-  /* Identity: calm, precise, reassuring */
-  --font-display: "Fraunces", Georgia, serif;
-  --font-text: "Inter", system-ui, sans-serif;
+  /* Personality: calm, clear, reassuring */
+  --color-primary: #1f6f6b;
+  --color-primary-hover: #185a57;
+  --color-primary-soft: #e3f1ef;
+  --color-accent: #e0a458;
 
-  --color-primary: #0f766e;
-  --color-primary-hover: #0b5f58;
-  --color-primary-soft: #d9f2ee;
   --color-ink: #1c2b2a;
-  --color-muted: #5b6c6a;
-  --color-border: #d6e0de;
+  --color-ink-muted: #5a6b6a;
+  --color-border: #d6e0df;
   --color-surface: #ffffff;
-  --color-bg: #f2f6f5;
-  --color-nav: #123a37;
-  --color-success: #15803d;
-  --color-success-soft: #dcfce7;
-  --color-warning: #b45309;
-  --color-warning-soft: #fef3c7;
-  --color-error: #b91c1c;
-  --color-error-soft: #fee2e2;
-  --color-info: #1d4ed8;
+  --color-bg: #f3f7f6;
+
+  --color-success: #2e7d4f;
+  --color-success-soft: #e4f3ea;
+  --color-warning: #b26a00;
+  --color-warning-soft: #fdf0d9;
+  --color-danger: #b3362f;
+  --color-danger-soft: #fbe7e5;
+  --color-info: #2a5d9f;
+  --color-info-soft: #e5eefa;
+
+  /* Aliases used by the apply-for-leave page */
+  --color-muted: var(--color-ink-muted);
+  --color-error: var(--color-danger);
+  --color-error-soft: var(--color-danger-soft);
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
+  --text-base: 1rem;
   --text-md: 1rem;
   --text-lg: 1.25rem;
   --text-xl: 1.75rem;
+  --text-2xl: 2.25rem;
 
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-6: 24px;
-  --space-8: 32px;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 2rem;
 
   --radius-sm: 6px;
   --radius-md: 10px;
-  --shadow-card: 0 1px 2px rgba(18, 58, 55, 0.06), 0 4px 16px rgba(18, 58, 55, 0.06);
-  --shadow-toast: 0 8px 24px rgba(18, 58, 55, 0.2);
+  --radius-lg: 16px;
+
+  --shadow-sm: 0 1px 2px rgba(28, 43, 42, 0.08);
+  --shadow-md: 0 6px 20px rgba(28, 43, 42, 0.1);
+  --shadow-card: var(--shadow-sm);
+  --shadow-toast: 0 8px 24px rgba(28, 43, 42, 0.2);
+
+  --focus-ring: 0 0 0 3px rgba(31, 111, 107, 0.3);
+  --motion-fast: 180ms;
   --motion: 200ms ease;
 }

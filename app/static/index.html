@@ -1,62 +1,56 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Apply for leave · Leave Desk</title>
-  <link rel="stylesheet" href="/tokens.css">
-  <link rel="stylesheet" href="/styles.css">
+  <title>Leaf Leave · Time off made simple</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="brand">🌿 Leave Desk</div>
-    <nav class="nav" aria-label="Main">
-      <a href="/" class="active" aria-current="page">📝 Apply for leave</a>
-    </nav>
-    <div class="user-chip">
-      <div class="avatar" aria-hidden="true">D</div>
-      <div>Demo Employee<small>Employee</small></div>
-    </div>
-  </aside>
-  <main>
-    <header class="page-header">
-      <h1>Apply for leave</h1>
-      <p>Pick your dates and tell your manager why. Most requests are answered within a day.</p>
-    </header>
-    <form id="leave-form" class="card" novalidate>
-      <div id="form-error" class="banner-error" role="alert" hidden></div>
-      <fieldset>
-        <legend>Dates</legend>
-        <div class="row">
-          <div class="field">
-            <label for="start_date">Start date</label>
-            <input type="date" id="start_date" name="start_date" required>
-            <span class="error" id="start_date-error"></span>
+  <div id="app"></div>
+  <div id="leave-view" class="hidden">
+    <main>
+      <a href="#" id="leave-back" class="back-link">← Back to home</a>
+      <header class="page-header">
+        <h1>Apply for leave</h1>
+        <p>Pick your dates and tell your manager why. Most requests are answered within a day.</p>
+      </header>
+      <form id="leave-form" class="card" novalidate>
+        <div id="form-error" class="banner-error" role="alert" hidden></div>
+        <fieldset>
+          <legend>Dates</legend>
+          <div class="row">
+            <div class="field">
+              <label for="start_date">Start date</label>
+              <input type="date" id="start_date" name="start_date" required>
+              <span class="error" id="start_date-error"></span>
+            </div>
+            <div class="field">
+              <label for="end_date">End date</label>
+              <input type="date" id="end_date" name="end_date" required>
+              <span class="error" id="end_date-error"></span>
+            </div>
           </div>
+          <div id="days-summary" class="summary" hidden></div>
+        </fieldset>
+        <fieldset>
+          <legend>Details</legend>
           <div class="field">
-            <label for="end_date">End date</label>
-            <input type="date" id="end_date" name="end_date" required>
-            <span class="error" id="end_date-error"></span>
+            <label for="reason">Reason</label>
+            <textarea id="reason" name="reason" rows="3" required placeholder="e.g. Family holiday"></textarea>
+            <span class="help">Weekends are not counted against your balance.</span>
+            <span class="error" id="reason-error"></span>
           </div>
+        </fieldset>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" id="submit-btn">Submit request</button>
+          <button type="reset" class="btn btn-secondary">Clear</button>
         </div>
-        <div id="days-summary" class="summary" hidden></div>
-      </fieldset>
-      <fieldset>
-        <legend>Details</legend>
-        <div class="field">
-          <label for="reason">Reason</label>
-          <textarea id="reason" name="reason" rows="3" required placeholder="e.g. Family holiday"></textarea>
-          <span class="help">Weekends are not counted against your balance.</span>
-          <span class="error" id="reason-error"></span>
-        </div>
-      </fieldset>
-      <div class="actions">
-        <button type="submit" class="btn btn-primary" id="submit-btn">Submit request</button>
-        <button type="reset" class="btn btn-secondary">Clear</button>
-      </div>
-    </form>
-  </main>
+      </form>
+    </main>
+  </div>
   <div class="toast-region" id="toasts" aria-live="polite"></div>
-  <script src="/app.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

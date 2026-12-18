@@ -1,18 +1,29 @@
+"""FastAPI application factory."""
 import os
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
+from app.auth.router import router as auth_router
 from app.db.database import init_db
 from app.leave.router import router as leave_router
+
+STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
 
 
 def create_app() -> FastAPI:
     init_db(seed_demo=os.environ.get("SEED_DEMO", "1") == "1")
     app = FastAPI(title="Leave Management")
+
+    @app.get("/api/health")
+    def health():
+        return {"status": "ok"}
+
+    app.include_router(auth_router)
     app.include_router(leave_router)
-    static_dir = os.path.join(os.path.dirname(__file__), "static")
-    app.mount("/", StaticFiles(directory=static_dir, html=True), name="static")
+
+    if os.path.isdir(STATIC_DIR):
+        app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
     return app
 
 
