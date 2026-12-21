@@ -36,6 +36,16 @@ def remaining_balance(conn: sqlite3.Connection, user: dict) -> int:
     return int(user["annual_allowance"]) - used_days(conn, user["id"])
 
 
+def find_overlap(conn: sqlite3.Connection, user_id: int, start: date, end: date):
+    """First own pending/approved request overlapping [start, end] (inclusive), or None."""
+    return conn.execute(
+        "SELECT start_date, end_date, status FROM leave_requests "
+        "WHERE user_id = ? AND status IN ('pending', 'approved') "
+        "AND start_date <= ? AND end_date >= ? ORDER BY start_date LIMIT 1",
+        (user_id, end.isoformat(), start.isoformat()),
+    ).fetchone()
+
+
 def validate(payload: dict) -> Dict[str, str]:
     errors: Dict[str, str] = {}
     start = parse_date(payload.get("start_date"))
@@ -62,6 +72,14 @@ def create_leave_request(conn: sqlite3.Connection, user: dict, payload: dict) ->
         raise ValueError(errors)
     start = parse_date(payload["start_date"])
     end = parse_date(payload["end_date"])
+    clash = find_overlap(conn, user["id"], start, end)
+    if clash:
+        raise ValueError(
+            {
+                "overlap": f"Overlaps your {clash['status']} request "
+                f"from {clash['start_date']} to {clash['end_date']}"
+            }
+        )
     days = working_days(start, end)
     remaining = remaining_balance(conn, user)
     if days > remaining:
