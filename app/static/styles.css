@@ -170,6 +170,26 @@ h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; margin: 0; }
 .toast.toast-error { border-left-color: var(--color-danger); }
 @keyframes slide-in { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
 
+/* Cancel request (US-06) */
+.btn-danger-outline { background: var(--color-surface); color: var(--color-danger); border: 1px solid var(--color-danger); }
+.btn-danger-outline:hover:not(:disabled) { background: var(--color-danger-soft); }
+.btn-danger { background: var(--color-danger); color: #fff; }
+.btn-danger:hover:not(:disabled) { filter: brightness(0.92); }
+.dialog-overlay {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center; padding: var(--space-4);
+  background: rgba(20, 30, 30, 0.45);
+}
+.dialog {
+  width: 100%; max-width: 420px;
+  background: var(--color-surface); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-toast); padding: var(--space-5);
+  animation: slide-in var(--motion);
+}
+.dialog h3 { font-size: var(--text-lg); margin-bottom: var(--space-2); }
+.dialog p { margin: 0 0 var(--space-5); color: var(--color-ink-muted); font-size: var(--text-sm); }
+.dialog .actions { justify-content: flex-end; }
+
 @media (max-width: 800px) {
   .login-layout { grid-template-columns: 1fr; }
   .login-brand { display: none; }

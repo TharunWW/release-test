@@ -16,3 +16,18 @@ def apply_for_leave(payload: dict, user: dict = Depends(get_current_user)):
         raise HTTPException(status_code=422, detail=exc.args[0])
     finally:
         conn.close()
+
+
+@router.post("/{request_id}/cancel")
+def cancel_leave_request(request_id: int, user: dict = Depends(get_current_user)):
+    conn = get_conn()
+    try:
+        return service.cancel_request(conn, user, request_id)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc.args[0]))
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc.args[0]))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc.args[0]))
+    finally:
+        conn.close()
