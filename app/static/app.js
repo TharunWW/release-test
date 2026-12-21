@@ -1,4 +1,4 @@
-/* Leaf Leave frontend: login, role-based home, Team approvals (managers), apply for leave, my leave history, sign out. */
+/* Leaf Leave frontend: login, role-based home, Team approvals (managers), apply for leave, my leave history, leave balance, sign out. */
 (function () {
   var TOKEN_KEY = "leave_token";
   var USER_KEY = "leave_user";
@@ -299,6 +299,32 @@
     return loadHistoryPage(content.querySelector("#history-page"));
   }
 
+  /* ---------- Leave balance card (US-04) ---------- */
+  function renderBalanceCard(b) {
+    var pct = b.allowance > 0 ? Math.min(100, Math.round((b.used / b.allowance) * 100)) : 0;
+    return (
+      '<div class="card balance-card" data-testid="balance-card">' +
+      '<div class="balance-label">Leave balance</div>' +
+      '<div class="balance-figure"><span class="balance-remaining">' + esc(b.remaining) + "</span>" +
+      '<span class="balance-of">remaining of ' + esc(b.allowance) + " days</span></div>" +
+      '<div class="progress" role="progressbar" aria-label="Leave used" aria-valuemin="0" aria-valuemax="' +
+      esc(b.allowance) + '" aria-valuenow="' + esc(b.used) + '">' +
+      '<div class="progress-bar" style="width:' + pct + '%"></div></div>' +
+      '<div class="help">' + esc(b.used) + " approved day" + (b.used === 1 ? "" : "s") + " used this year. Pending requests are not counted here.</div>" +
+      "</div>"
+    );
+  }
+
+  async function loadBalance(container) {
+    container.innerHTML = '<div class="card balance-card"><div class="skeleton"></div></div>';
+    try {
+      var b = await apiJson("/api/balance");
+      container.innerHTML = renderBalanceCard(b);
+    } catch (e) {
+      container.innerHTML = '<div class="alert" role="alert">Could not load your leave balance. Try refreshing the page.</div>';
+    }
+  }
+
   /* ---------- Login and home ---------- */
 
   function renderLogin(notice) {
@@ -391,7 +417,7 @@
     }).join("");
     var body = isManager
       ? '<div class="card empty">' + CAL_ICON + "<h3>No requests waiting</h3><p class=\"muted\">When your team submits leave, requests to approve will appear here.</p></div>"
-      : '<div class="card empty">' + CAL_ICON + "<h3>No leave requested yet</h3><p class=\"muted\">Your balance and requests will appear here once leave is available.</p></div>";
+      : '<div id="balance-slot"></div>';
 
     root().innerHTML =
       '<div class="shell">' +
@@ -417,6 +443,8 @@
     if (historyLink) historyLink.addEventListener("click", function (e) { e.preventDefault(); showHistory(); });
     var leaveLink = root().querySelector('[data-nav="leave"]');
     if (leaveLink) leaveLink.addEventListener("click", function (ev) { ev.preventDefault(); showLeave(); });
+    var slot = document.getElementById("balance-slot");
+    if (slot) loadBalance(slot);
   }
 
   function signOut() {
@@ -547,7 +575,8 @@
     decideRequest: decideRequest, loadApprovalsPage: loadApprovalsPage, showApprovals: showApprovals,
     renderHistoryList: renderHistoryList, loadHistoryPage: loadHistoryPage, showHistory: showHistory, statusChip: statusChip,
     showLeave: showLeave, hideLeave: hideLeave,
-    countWorkingDays: countWorkingDays, validateForm: validateForm, toastMessage: toastMessage
+    countWorkingDays: countWorkingDays, validateForm: validateForm, toastMessage: toastMessage,
+    renderBalanceCard: renderBalanceCard, loadBalance: loadBalance
   };
   if (typeof module !== "undefined" && module.exports) module.exports = exported;
   if (typeof window !== "undefined") {
